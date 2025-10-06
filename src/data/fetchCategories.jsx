@@ -1,7 +1,7 @@
 const fetchCategories = async () => {
   try {
-    // const response = await fetch("http://localhost:8080/api/get_categories.php");
-    const response = await fetch(`/api/get_categories.php`);
+    const response = await fetch("http://localhost:8080/api/get_categories.php");
+    // const response = await fetch(`/api/get_categories.php`);
     const data = await response.json();
     const categoriesArray = data.categories;
 

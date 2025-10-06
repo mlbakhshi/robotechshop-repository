@@ -1,19 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import fetchProducts from "../../data/fetchProducts";
 import Product from "./product";
 import { useGlobal } from "../../context/GlobalContext";
 import fetchCategories from "../../data/fetchCategories";
 import { Link, useLocation } from "react-router-dom";
-import Edit from "../../components/edit";
 import { useProducts } from "../../context/ProductContext";
+import { ShopContext } from "../../context/shopContext";
 
 const Shop = () => {
-    const { products, setProducts, editingProduct, openEdit, handleClose, handleSaved, handleIncreaseStock, handleDecreaseStock } = useProducts();
+    const { products, setProducts, openEdit, handleIncreaseStock, handleDecreaseStock } = useProducts();
     const [filteredProducts, setFilteredProducts] = useState([]);
     const [categories, setCategories] = useState([]);
     const { globalValue } = useGlobal();
     const location = useLocation();
-    // const [editingProduct, setEditingProduct] = useState(null);
+    const { addToCart } = useContext(ShopContext);
 
     // دریافت محصولات
     useEffect(() => {
@@ -50,7 +50,7 @@ const Shop = () => {
     };
 
     return (
-        <div className="common-box">
+        <div className="common-box" style={{marginBottom:"140px"}}>
             <div className="categories-grid mt-3">
                 {categories.length > 0 ? (
                     categories.map(cat => (
@@ -78,44 +78,13 @@ const Shop = () => {
                             onIncrease={() => handleIncreaseStock(product.id)}
                             onDecrease={() => handleDecreaseStock(product.id)}
                             onEdit={() => openEdit(product, { refetch: async () => await fetchProducts(globalValue) })}
+                            onAdd={() => addToCart(product)}
                         />
                     ))
                 ) : (
                     <p>هیچ کالایی یافت نشد.</p>
                 )}
 
-                {/*{editingProduct && (*/}
-                {/*    // یک modal ساده*/}
-                {/*    <div*/}
-                {/*        style={{*/}
-                {/*            position: "fixed",*/}
-                {/*            inset: 0,*/}
-                {/*            background: "rgba(0,0,0,0.5)",*/}
-                {/*            display: "flex",*/}
-                {/*            alignItems: "center",*/}
-                {/*            justifyContent: "center",*/}
-                {/*            zIndex: 9999,*/}
-                {/*            padding: 20,*/}
-                {/*        }}*/}
-                {/*    >*/}
-                {/*        <div style={{*/}
-                {/*            background: "white",*/}
-                {/*            borderRadius: 8,*/}
-                {/*            maxWidth: 900,*/}
-                {/*            width: "100%",*/}
-                {/*            maxHeight: "90vh",*/}
-                {/*            overflow: "auto",*/}
-                {/*            padding: 16*/}
-                {/*        }}>*/}
-
-                {/*            <Edit*/}
-                {/*                productToEdit={editingProduct}*/}
-                {/*                onClose={handleClose}*/}
-                {/*                onSaved={() => handleSaved(globalValue)}*/}
-                {/*            />*/}
-                {/*        </div>*/}
-                {/*    </div>*/}
-                {/*)}*/}
             </div>
         </div>
     );

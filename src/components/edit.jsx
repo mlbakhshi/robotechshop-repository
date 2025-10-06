@@ -91,8 +91,8 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                 // اگر می‌خواهی آدرس/نام فایل قبلی را ارسال کنی (اختیاری)
                 formData.append("ExistingProductImg", values.ProductImg);
             }
-            // const response = await fetch("http://localhost:8080/api/save_product.php", {
-            const response = await fetch(`api/save_product.php`, {
+            const response = await fetch("http://localhost:8080/api/save_product.php", {
+            // const response = await fetch(`api/save_product.php`, {
                 method: "POST",
                 body: formData,
             });
@@ -119,7 +119,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                     <Form>
                         <ProfitCalculator/> {/* 🔹 داخل Form */}
 
-                        <div style={{marginLeft: "30px", marginRight: "30px"}}>
+                        <div className="new-product-height" style={{marginLeft: "30px", marginRight: "30px"}}>
                             <h2 style={{marginTop: "25px", marginBottom: "25px", textAlign: "center"}}>
                                 {isEditing ? "ویرایش کالا" : "ثبت کالای جدید"}
                             </h2>

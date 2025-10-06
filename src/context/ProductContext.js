@@ -25,8 +25,8 @@ export function ProductProvider({ children }) {
 
     const fetchProductById = async (id) => {
         const res = await fetch(
-            // `http://localhost:8080/api/get_product.php?id=${id}`
-            `/api/get_product.php?id=${id}`
+            `http://localhost:8080/api/get_product.php?id=${id}`
+            // `/api/get_product.php?id=${id}`
         );
         const data = await res.json();
         if (!data.success) throw new Error(data.message || "محصول یافت نشد");
@@ -73,8 +73,8 @@ export function ProductProvider({ children }) {
 
         try {
             const res = await fetch(
-                // "http://localhost:8080/api/increase_stock.php"
-                "/api/increase_stock.php"
+                "http://localhost:8080/api/inc/rease_stock.php"
+                // "/api/increase_stock.php"
                 , {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -93,8 +93,8 @@ export function ProductProvider({ children }) {
 
         try {
             const res = await fetch(
-                // "http://localhost:8080/api/decrease_stock.php"
-                "/api/decrease_stock.php"
+                "http://localhost:8080/api/decrease_stock.php"
+                // "/api/decrease_stock.php"
                 , {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },

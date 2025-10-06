@@ -31,6 +31,10 @@ body{
   margin-left: 15px;
 }
 
+.new-product-height{
+  height: 120vh;
+}
+
 .HeightForm{
   min-height:714px ;
 }
@@ -211,9 +215,8 @@ body{
 }
 
 .edit-position{
-  margin-top: 10px;
   position: relative;
-  top: -390px;
+  top: -396px;
   left: -263px;
   width: 42px;
 }
@@ -255,4 +258,29 @@ body{
   white-space: nowrap;       /* جلوگیری از رفتن متن به خط بعد */
   overflow: hidden;          /* مخفی کردن اضافه متن */
   text-overflow: ellipsis;   /* اضافه متن به شکل ... نمایش داده شود */
+}
+
+.add-to-card-position{
+  text-align: center;
+  margin-top: 10px;
+  position: relative;
+  top: -345px;
+  left: -278px;
+  width: 42px;
+}
+.add-to-card-button{
+  background-color: #ff9800;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height:42px;
+}
+.cart-height{
+  height: 100vh;
 }

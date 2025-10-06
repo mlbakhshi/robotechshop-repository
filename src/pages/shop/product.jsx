@@ -1,11 +1,11 @@
 // src/components/Product.jsx
 import { getCookie } from "../../utility/cookie";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMinus, faPlus, faEdit } from "@fortawesome/free-solid-svg-icons";
+import { faMinus, faPlus, faEdit, faCartPlus  } from "@fortawesome/free-solid-svg-icons";
 import React from "react";
 import {useDeviceType} from "../../hook/useDeviceType";
 
-const Product = ({ data, onIncrease, onDecrease, onEdit }) => {
+const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd  }) => {
     const userId = getCookie("userId");
 
     const formatNumber = (num) => {
@@ -85,6 +85,19 @@ const Product = ({ data, onIncrease, onDecrease, onEdit }) => {
                 کد کالا: <span style={{color: "gray"}}>{(data.StorageId || "").replace(/%/g, "")}</span>
             </p>
 
+
+            {/* دکمه افزودن به سبد خرید */}
+            { onAdd && (  // ✅ فقط برای کاربران عادی نشان داده شود
+                <div className="add-to-card-position" style={{}}>
+                    <button
+                        onClick={onAdd}
+                        className="add-to-card-button"   >
+                        <FontAwesomeIcon icon={faCartPlus}/>
+                    </button>
+                </div>
+            )}
+
+
             {/* دکمه ویرایش */}
             {userId && <div className="edit-position">
                 <button
@@ -96,6 +109,7 @@ const Product = ({ data, onIncrease, onDecrease, onEdit }) => {
                         padding: "6px 10px",
                         cursor: "pointer",
                         color: "white",
+                        height:"42px"
 
 
                     }}
