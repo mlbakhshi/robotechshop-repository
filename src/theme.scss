@@ -216,9 +216,24 @@ body{
 
 .edit-position{
   position: relative;
-  top: -396px;
-  left: -263px;
+  top: -355px;
+  right: 18px;
   width: 42px;
+  .icon-size{
+    font-size: 30px;
+  }
+  .edit-position-btn{
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    color: gray;
+    height: 42px;
+  }
+  .edit-position-btn:hover{
+    color:#0045ab;
+  }
 }
 .Form-new{
  margin-left: 30px;
@@ -264,23 +279,39 @@ body{
   text-align: center;
   margin-top: 10px;
   position: relative;
-  top: -345px;
-  left: -278px;
+  left: -17px;
   width: 42px;
+  .icon-size{
+    font-size: 30px;
+  }
+}
+.add-to-card-position-user {
+  top: -302px;
+}
+.add-to-card-position-admin{
+  top: -345px;
 }
 .add-to-card-button{
-  background-color: #ff9800;
+  background-color: transparent;
   border: none;
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
-  color: white;
+  color: gray;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   height:42px;
+  .add-to-card-button:hover{
+    color:darkorange;
+  }
 }
 .cart-height{
   height: 100vh;
+}
+.product-disabled {
+  opacity: 0.5;
+  pointer-events: none; /* همه کلیک‌ها غیرفعال */
+  filter: grayscale(0.7);
 }

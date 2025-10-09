@@ -16,10 +16,15 @@ const ProfitCalculator = () => {
             const buyPrice = parseFloat(formik.values.BuyPrice);
             if (!isNaN(buyPrice)) {
                 const profit = buyPrice * 1.2;
+                const TodayDolatRate = 110000;
                 const roundedProfit = Math.round(profit / 100) * 100;
+                const dolarProfit = Math.round(profit / TodayDolatRate);
                 // 🔹 فقط وقتی مقدار متفاوت است ست کن
                 if (formik.values.TwentyProfit !== roundedProfit) {
                     formik.setFieldValue("TwentyProfit", roundedProfit);
+                }
+                if (formik.values.DolarProfit !== roundedProfit) {
+                    formik.setFieldValue("DolarProfit", dolarProfit);
                 }
             }
         }
@@ -52,6 +57,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
         BuyCount: 0,
         BuyPrice: "",
         TwentyProfit: "",
+        DolarProfit: "",
         SalePrice: "",
         ProductImg: null,
     };
@@ -82,6 +88,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
             formData.append("BuyCount", values.BuyCount);
             formData.append("BuyPrice", values.BuyPrice);
             formData.append("TwentyProfit", values.TwentyProfit);
+            formData.append("DolarProfit", values.DolarProfit);
             formData.append("SalePrice", values.SalePrice);
 
             // اگر فایل جدید انتخاب شده => append به عنوان فایل
@@ -157,17 +164,24 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                             <hr/>
 
                             <div className="d-flex flex-row mb-3 mt-5 row" style={{textAlign: "right"}}>
-                                <div className="col-md-4 col-xs-12 mt-3">
+                                <div className="col-md-3 col-xs-12 mt-3">
                                     <label className="ml-2">قیمت خرید</label>
                                     <NumberFormatInput type="text" name="BuyPrice" placeholder="قیمت خرید"/>
                                 </div>
-                                <div className="col-md-4 col-xs-12 mt-3">
+                                <div className="col-md-3 col-xs-12 mt-3">
                                     <label className="ml-2">سود 20 درصد</label>
-                                    <NumberFormatInput type="text" name="TwentyProfit" placeholder="سود 20 درصد" readOnly/>
+                                    <NumberFormatInput type="text" name="TwentyProfit" placeholder="سود 20 درصد"
+                                                       readOnly/>
                                 </div>
-                                <div className="col-md-4 col-xs-12 mt-3">
+
+                                <div className="col-md-3 col-xs-12 mt-3">
                                     <label className="ml-2">قیمت فروش</label>
                                     <NumberFormatInput type="text" name="SalePrice" placeholder="قیمت فروش"/>
+                                </div>
+                                <div className="col-md-3 col-xs-12 mt-3">
+                                    <label className="ml-2">تبدیل به دلار</label>
+                                    <NumberFormatInput type="text" name="DolarProfit" placeholder="سود 20 درصد"
+                                                       readOnly/>
                                 </div>
                             </div>
                             <input

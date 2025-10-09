@@ -1,38 +1,72 @@
 import React, { useContext, useState, useEffect } from "react";
 import { ShopContext } from "../../context/shopContext";
 import CartItem from "./CartItem";
-import {useDeviceType} from "../../hook/useDeviceType";
+import { useDeviceType } from "../../hook/useDeviceType";
+import { getCookie } from "../../utility/cookie";
 
 const Cart = () => {
-    const { cartItems, removeFromCart, clearCart } = useContext(ShopContext);
-    const [totalPrices, setTotalPrices] = useState({}); // نگهداری totalPrice هر محصول
+    const { cartItems, setCartItems, removeFromCart, clearCart } = useContext(ShopContext);
+    const [totalPrices, setTotalPrices] = useState({});
+    const device = useDeviceType();
+    const userId = getCookie("userId");
 
-    // تابع برای به‌روزرسانی totalPrice هر آیتم
-    const handleQuantityChange = (id, newTotalPrice) => {
-        setTotalPrices((prev) => ({
-            ...prev,
-            [id]: newTotalPrice,
-        }));
-    };
+    // وقتی cartItems تغییر می‌کنه، totalPrice هر آیتم محاسبه می‌شود
+    useEffect(() => {
+        const totals = {};
+        cartItems.forEach(item => {
+            totals[item.id] = item.salePrice * (item.count || 1);
+        });
+        setTotalPrices(totals);
+    }, [cartItems]);
 
-    // محاسبه جمع کل نهایی
     const grandTotal = Object.values(totalPrices).reduce((sum, price) => sum + price, 0);
 
     const formatNumber = (num) => Math.floor(num).toLocaleString("fa-IR");
 
-    useEffect(() => {
-        // وقتی سبد تغییر کنه (مثلاً آیتم حذف بشه)، مجموع دوباره محاسبه میشه
-        const initialTotals = {};
-        cartItems.forEach((item) => {
-            initialTotals[item.id] = item.salePrice * (item.quantity || 1);
-        });
-        setTotalPrices(initialTotals);
-    }, [cartItems]);
+    // 🛒 وقتی تعداد تغییر کرد، count آیتم در cartItems آپدیت می‌شود
+    const handleQuantityChange = (id, newTotal, quantity) => {
+        setTotalPrices(prev => ({ ...prev, [id]: newTotal }));
 
-    const device = useDeviceType();
+        const index = cartItems.findIndex(item => item.id === id);
+        if (index !== -1) {
+            const updatedCart = [...cartItems];
+            updatedCart[index] = { ...updatedCart[index], count: quantity };
+            setCartItems(updatedCart); // ✅ حالا payload دقیقاً مقدار quantity فعلی را می‌خواند
+        }
+    };
+
+    // ثبت سفارش همه آیتم‌ها
+    const onBuyAllItems = async () => {
+        const payload = cartItems.map(item => ({
+            ProductIdRef: item.id,
+            Count: item.count,
+            Price: item.salePrice * item.count,
+            UserIdRef: userId,
+        }));
+
+        try {
+            const res = await fetch("http://localhost:8080/api/reg_order.php", {
+            // const res = await fetch("/api/reg_order.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            console.log(data)
+            if (!data.success) {
+                alert("خطا در ثبت سفارش");
+                return;
+            }
+            clearCart();
+        } catch (err) {
+            console.error(err);
+            alert("ارتباط با سرور برقرار نشد");
+        }
+    };
+
     return (
         <div
-            className={`d-flex  cart-height ${device === "desktop" ? "flex-row" : "flex-column"}`}
+            className={`d-flex cart-height ${device === "desktop" ? "flex-row" : "flex-column"}`}
             style={{ width: "96%" }}
         >
             <div className="col-md-7 common-box-cart">
@@ -46,31 +80,30 @@ const Cart = () => {
                 {cartItems.length === 0 ? (
                     <p>سبد خرید خالی است</p>
                 ) : (
-                    <>
-                        {cartItems.map((item) => (
-                            <CartItem
-                                key={item.id}
-                                data={item}
-                                onQuantityChange={handleQuantityChange}
-                                onRemove={() => removeFromCart(item.id)}
-                            />
-                        ))}
-                    </>
+                    cartItems.map(item => (
+                        <CartItem
+                            key={item.id}
+                            data={item}
+                            onQuantityChange={handleQuantityChange}
+                            onRemove={() => removeFromCart(item.id)}
+                        />
+                    ))
                 )}
-
-
             </div>
 
             <div className="col-md-5 common-box-cart">
-                <p>
-                   تعداد {cartItems.length} محصول در سبد خرید
-                </p>
-                {/* 🔸 نمایش مجموع نهایی */}
+                <p>تعداد {cartItems.length} محصول در سبد خرید</p>
                 {cartItems.length > 0 && (
-                    <div className="border-top pt-3 mt-3 " style={{textAlign:"center"}}>
+                    <div className="border-top pt-3 mt-3 text-center">
                         <strong>مجموع نهایی:</strong>{" "}
                         <span className="text-primary fw-bold">{formatNumber(grandTotal)} تومان</span>
                     </div>
+                )}
+                {console.log(cartItems)}
+                {userId && cartItems.length > 0 && (
+                    <button type="button" onClick={onBuyAllItems} className="btn btn-success mt-3">
+                        ثبت سفارش
+                    </button>
                 )}
             </div>
         </div>

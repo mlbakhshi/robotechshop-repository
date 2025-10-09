@@ -1,26 +1,30 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import React, { useEffect, useState } from "react";
-import {useDeviceType} from "../../hook/useDeviceType";
+import { useDeviceType } from "../../hook/useDeviceType";
 
 const CartItem = ({ data, onQuantityChange, onRemove }) => {
-    const [quantity, setQuantity] = useState(data.quantity || 1);
+    // 🧩 استفاده از count به جای quantity
+    const [quantity, setQuantity] = useState(data.count || 1);
     const [totalPrice, setTotalPrice] = useState(data.salePrice * quantity);
 
     useEffect(() => {
         const newTotal = data.salePrice * quantity;
         setTotalPrice(newTotal);
-        if (onQuantityChange) onQuantityChange(data.id, newTotal, quantity); // اطلاع دادن به Cart.jsx
+        if (onQuantityChange) onQuantityChange(data.id, newTotal, quantity);
     }, [quantity, data.salePrice]);
 
     const device = useDeviceType();
+
     const handleIncrease = () => setQuantity((prev) => prev + 1);
     const handleDecrease = () => quantity > 1 && setQuantity((prev) => prev - 1);
 
     const formatNumber = (num) => Math.floor(num).toLocaleString("fa-IR");
 
     return (
-        <div className={`d-flex ${device === "desktop" ? "flex-row" : "flex-column"} cart-item justify-content-between align-items-center py-2 border-bottom`}>
+        <div
+            className={`d-flex ${device === "desktop" ? "flex-row" : "flex-column"} cart-item justify-content-between align-items-center py-2 border-bottom`}
+        >
             {/* اطلاعات محصول */}
             <div className="col-md-4">
                 <p className="mb-1 fw-bold">{data.productName}</p>

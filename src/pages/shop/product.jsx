@@ -1,39 +1,86 @@
 // src/components/Product.jsx
 import { getCookie } from "../../utility/cookie";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMinus, faPlus, faEdit, faCartPlus  } from "@fortawesome/free-solid-svg-icons";
+import { faMinus, faPlus, faEdit, faCartPlus } from "@fortawesome/free-solid-svg-icons";
 import React from "react";
-import {useDeviceType} from "../../hook/useDeviceType";
+import { useDeviceType } from "../../hook/useDeviceType";
 
-const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd  }) => {
+const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
     const userId = getCookie("userId");
+    const isDisabled = data.buyCount < 1;
 
     const formatNumber = (num) => {
         if (num === null || num === undefined || isNaN(num)) return "";
         return Math.floor(num).toLocaleString("fa-IR");
     };
+
     const device = useDeviceType();
+
+    // 🔹 تابع جدید برای افزودن محصول به localStorage
+    const handleAddToCart = () => {
+        try {
+            const savedCart = localStorage.getItem("cartItems");
+            const cart = savedCart ? JSON.parse(savedCart) : [];
+
+            const existingItem = cart.find((item) => item.id === data.id);
+
+            let updatedCart;
+            if (existingItem) {
+                updatedCart = cart.map((item) =>
+                    item.id === data.id
+                        ? { ...item, quantity: (item.quantity || 1) + 1 }
+                        : item
+                );
+            } else {
+                updatedCart = [...cart, { ...data, quantity: 1 }];
+            }
+
+            localStorage.setItem("cartItems", JSON.stringify(updatedCart));
+
+            // 🔸 اگر prop onAdd ارسال شده، اونم اجرا میشه (برای هماهنگی با Context در آینده)
+            if (onAdd) onAdd();
+
+            // (اختیاری) پیام موفقیت
+            // alert("✅ محصول به سبد خرید اضافه شد!");
+        } catch (error) {
+            console.error("خطا در افزودن به سبد خرید:", error);
+        }
+    };
+
     return (
-        <div className={"product-card " + (userId ? "admin-height" : "user-height")} style={{position: "relative"}}>
-            <div style={{position: "relative", display: "inline-block"}}>
-                <img src={data.image} alt={data.productName} className="img-product"/>
+        <div
+            className={
+                "product-card " +
+                (isDisabled ? "product-disabled " : "") +
+                (userId ? "admin-height" : "user-height")
+            }
+            style={{ position: "relative" }}
+        >
+            <div style={{ position: "relative", display: "inline-block" }}>
+                <img src={data.image} alt={data.productName} className="img-product" />
             </div>
 
             <h3 className="mt-3">
                 {(device === "mobile" && data.productName.length > 40) ||
                 (device !== "mobile" && data.productName.length > 20) ? (
-                    <div className="ellipsis-text">
-                        {data.productName}
-                    </div>
+                    <div className="ellipsis-text">{data.productName}</div>
                 ) : (
                     <span>{data.productName}</span>
                 )}
             </h3>
+
             {userId && <p>قیمت خرید: {formatNumber(data.buyPrice)} ت</p>}
             {userId && <p>قیمت رسمی: {formatNumber(data.twentyProfitPrice)} ت</p>}
             <p> {formatNumber(data.salePrice)} تومان</p>
-
-            <p style={{display: "flex", alignItems: "center", gap: "10px", justifyContent: "center"}}>
+            {data.buyCount>=1 &&
+            <p
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    justifyContent: "center",
+                }}
+            >
                 {userId && (
                     <button
                         type="button"
@@ -52,7 +99,7 @@ const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd  }) => {
                         }}
                         aria-label="increase"
                     >
-                        <FontAwesomeIcon icon={faPlus}/>
+                        <FontAwesomeIcon icon={faPlus} />
                     </button>
                 )}
 
@@ -76,48 +123,60 @@ const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd  }) => {
                         }}
                         aria-label="decrease"
                     >
-                        <FontAwesomeIcon icon={faMinus}/>
+                        <FontAwesomeIcon icon={faMinus} />
                     </button>
                 )}
             </p>
-
+            }
+            {data.buyCount<1 &&
+                <p
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        justifyContent: "center",
+                    }}
+                >
+                    ناموجود
+                </p>
+            }
             <p>
-                کد کالا: <span style={{color: "gray"}}>{(data.StorageId || "").replace(/%/g, "")}</span>
+                کد کالا:{" "}
+                <span style={{ color: "gray" }}>
+          {(data.StorageId || "").replace(/%/g, "")}
+        </span>
             </p>
 
-
             {/* دکمه افزودن به سبد خرید */}
-            { onAdd && (  // ✅ فقط برای کاربران عادی نشان داده شود
-                <div className="add-to-card-position" style={{}}>
-                    <button
-                        onClick={onAdd}
-                        className="add-to-card-button"   >
-                        <FontAwesomeIcon icon={faCartPlus}/>
+            {onAdd && (
+                <div
+                    className={`add-to-card-position ${
+                        userId ? "add-to-card-position-admin" : "add-to-card-position-user"
+                    }`}
+                    style={{}}
+                >
+                    {/* 🔹 تغییر اصلی: اجرای handleAddToCart به جای فقط onAdd */}
+                    <button onClick={handleAddToCart} className="add-to-card-button">
+                        <FontAwesomeIcon className="icon-size" icon={faCartPlus} />
                     </button>
                 </div>
             )}
 
-
             {/* دکمه ویرایش */}
-            {userId && <div className="edit-position">
-                <button
-                    onClick={() => onEdit && onEdit(data)}
-                    style={{
-                        backgroundColor: "#007bff",
-                        border: "none",
-                        borderRadius: 6,
-                        padding: "6px 10px",
-                        cursor: "pointer",
-                        color: "white",
-                        height:"42px"
+            {userId && (
+                <div className="edit-position">
+                    <button
+                        onClick={() => onEdit && onEdit(data)}
+                        className="edit-position-btn"
+                        style={{
 
-
-                    }}
-                    aria-label="edit-product"
-                >
-                    <FontAwesomeIcon icon={faEdit} style={{marginLeft: 6}}/>
-                </button>
-            </div>}
+                        }}
+                        aria-label="edit-product"
+                    >
+                        <FontAwesomeIcon className="icon-size" icon={faEdit} style={{ marginLeft: 6 }} />
+                    </button>
+                </div>
+            )}
         </div>
     );
 };
