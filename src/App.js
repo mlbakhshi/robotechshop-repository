@@ -16,6 +16,8 @@ import {useDeviceType} from "./hook/useDeviceType";
 import {useEffect} from "react";
 import ProductDetail from "./pages/product/ProductDetail";
 import {ProductProvider} from "./context/ProductContext";
+import Dolar from "./pages/dolar/dolar";
+import {DolarProvider} from "./context/DolarProvider";
 
 
 function App() {
@@ -32,25 +34,29 @@ function App() {
 
   return (
     <div className="App">
+
     <ShopContextProvider>
-    <GlobalProvider>
-        <Router>
-        <ProductProvider>
-          <Nav />
-          <Routes>
-            <Route path="/shop" element={<Shop />} />
-            <Route path="/" element={<Navigate to="/shop" />} />
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/search" element={<Search />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/edit/:id" element={<Edit />} />
-            <Route path="/category/:categoryId" element={<CategoryProducts />} />
-            <Route path="/product/:id" element={<ProductDetail />} />
-          </Routes>
-        </ProductProvider>
-        </Router>
-    </GlobalProvider>
+      <DolarProvider>
+          <GlobalProvider>
+              <Router>
+              <ProductProvider>
+                <Nav />
+                <Routes>
+                  <Route path="/shop" element={<Shop />} />
+                  <Route path="/" element={<Navigate to="/shop" />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/search" element={<Search />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/edit/:id" element={<Edit />} />
+                  <Route path="/category/:categoryId" element={<CategoryProducts />} />
+                  <Route path="/product/:id" element={<ProductDetail />} />
+                  <Route path="/dolar" element={<Dolar />} />
+                </Routes>
+              </ProductProvider>
+              </Router>
+          </GlobalProvider>
+      </DolarProvider>
         </ShopContextProvider>
     </div>
   );

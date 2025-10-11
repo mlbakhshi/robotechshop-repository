@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, {useContext, useEffect} from "react";
 import { Formik, Field, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import NumberFormatInput from "./NumberFormatInput";
@@ -6,25 +6,20 @@ import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import {getCookie} from "../utility/cookie";
+import {DolarContext} from "../context/DolarProvider";
 
 // 🔹 نسخه ساده ProfitCalculator داخل Form
 const ProfitCalculator = () => {
     const formik = useFormikContext();
-
     useEffect(() => {
         if (formik.values.BuyPrice) {
             const buyPrice = parseFloat(formik.values.BuyPrice);
             if (!isNaN(buyPrice)) {
                 const profit = buyPrice * 1.2;
-                const TodayDolatRate = 110000;
                 const roundedProfit = Math.round(profit / 100) * 100;
-                const dolarProfit = Math.round(profit / TodayDolatRate);
                 // 🔹 فقط وقتی مقدار متفاوت است ست کن
                 if (formik.values.TwentyProfit !== roundedProfit) {
                     formik.setFieldValue("TwentyProfit", roundedProfit);
-                }
-                if (formik.values.DolarProfit !== roundedProfit) {
-                    formik.setFieldValue("DolarProfit", dolarProfit);
                 }
             }
         }
@@ -33,6 +28,25 @@ const ProfitCalculator = () => {
     return null;
 };
 
+const DolarProfitCalculator = () => {
+    const formik = useFormikContext();
+    const { globalDolar, loading } = useContext(DolarContext);
+
+    useEffect(() => {
+        // فقط وقتی داده‌ی دلار آماده شد و عدد معتبر بود
+        if (!loading && globalDolar && formik.values.SalePrice) {
+            const salePrice = parseFloat(formik.values.SalePrice);
+
+            if (!isNaN(salePrice) && !isNaN(globalDolar)) {
+                const dolarProfit = salePrice / globalDolar;
+                const rounded = parseFloat(dolarProfit.toFixed(2)); // گرد کردن برای تمیزی عدد
+                if (formik.values.DolarProfit !== rounded) {
+                    formik.setFieldValue("DolarProfit", rounded);
+                }
+            }
+        }
+    }, [formik.values.SalePrice, globalDolar, loading]); // 👈 وابستگی‌ها
+};
 
 const DatePickerField = ({ field, form }) => {
     return (
@@ -48,6 +62,7 @@ const DatePickerField = ({ field, form }) => {
 const Edit = ({ productToEdit = null, onClose, onSaved }) => {
     const isEditing = Boolean(productToEdit);
     const userId = getCookie("userId");
+    const { globalDolar, loading } = useContext(DolarContext);
 
     const initialValues = productToEdit || {
         ProductName: "",
@@ -98,8 +113,8 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                 // اگر می‌خواهی آدرس/نام فایل قبلی را ارسال کنی (اختیاری)
                 formData.append("ExistingProductImg", values.ProductImg);
             }
-            const response = await fetch("http://localhost:8080/api/save_product.php", {
-            // const response = await fetch(`api/save_product.php`, {
+            // const response = await fetch("http://localhost:8080/api/save_product.php", {
+            const response = await fetch(`api/save_product.php`, {
                 method: "POST",
                 body: formData,
             });
@@ -125,6 +140,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                 <>
                     <Form>
                         <ProfitCalculator/> {/* 🔹 داخل Form */}
+                        <DolarProfitCalculator/> {/* 🔹 داخل Form */}
 
                         <div className="new-product-height" style={{marginLeft: "30px", marginRight: "30px"}}>
                             <h2 style={{marginTop: "25px", marginBottom: "25px", textAlign: "center"}}>
@@ -180,7 +196,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                 </div>
                                 <div className="col-md-3 col-xs-12 mt-3">
                                     <label className="ml-2">تبدیل به دلار</label>
-                                    <NumberFormatInput type="text" name="DolarProfit" placeholder="سود 20 درصد"
+                                    <NumberFormatInput type="text" name="DolarProfit" placeholder="قیمت دلار"
                                                        readOnly/>
                                 </div>
                             </div>

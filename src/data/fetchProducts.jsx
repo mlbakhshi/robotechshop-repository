@@ -26,6 +26,7 @@ const fetchProducts = async (globalValue) => {
       buyPrice: product.BuyPrice,
       twentyProfitPrice: product.TwentyProfit,
       salePrice: product.SalePrice,
+      dolarProfit: product.DolarProfit,
       buyCount: product.BuyCount,
       StorageId: product.StorageId,
     }));

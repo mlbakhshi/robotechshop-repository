@@ -45,8 +45,8 @@ const Cart = () => {
         }));
 
         try {
-            const res = await fetch("http://localhost:8080/api/reg_order.php", {
-            // const res = await fetch("/api/reg_order.php", {
+            // const res = await fetch("http://localhost:8080/api/reg_order.php", {
+            const res = await fetch("/api/reg_order.php", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),

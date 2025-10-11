@@ -73,6 +73,11 @@ const Nav = () => {
                                     <Link to="/search" className="nav-link" style={{color: "black"}}>کالای جدید</Link>
                                 </li>
                             )}
+                            {userId && (
+                                <li className="nav-item">
+                                    <Link to="/dolar" className="nav-link" style={{color: "black"}}>قیمت دلار</Link>
+                                </li>
+                            )}
                             {!userId && (
                                 <li className="nav-item">
                                     <Link to="/register" className="nav-link" style={{color: "black"}}>ثبت
@@ -131,6 +136,17 @@ const Nav = () => {
                                         <i className="fa fa-sign-in"></i>
                                         <p>
                                             ثبت نام/ورود
+                                        </p>
+
+                                    </Link>
+                                </li>
+                            )}
+                            {userId && (
+                                <li className="nav-item">
+                                    <Link to="/dolar" className="nav-link" style={{color: "black"}}>
+                                        <i className="fa fa-usd"></i>
+                                        <p>
+                                            قیمت دلار
                                         </p>
 
                                     </Link>

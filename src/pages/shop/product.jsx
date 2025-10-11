@@ -2,18 +2,20 @@
 import { getCookie } from "../../utility/cookie";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMinus, faPlus, faEdit, faCartPlus } from "@fortawesome/free-solid-svg-icons";
-import React from "react";
+import React, {useContext} from "react";
 import { useDeviceType } from "../../hook/useDeviceType";
+import {DolarContext} from "../../context/DolarProvider";
 
 const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
     const userId = getCookie("userId");
+    const { globalDolar, loading } = useContext(DolarContext);
     const isDisabled = data.buyCount < 1;
 
     const formatNumber = (num) => {
         if (num === null || num === undefined || isNaN(num)) return "";
         return Math.floor(num).toLocaleString("fa-IR");
     };
-
+console.log(globalDolar)
     const device = useDeviceType();
 
     // 🔹 تابع جدید برای افزودن محصول به localStorage
@@ -68,10 +70,9 @@ const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
                     <span>{data.productName}</span>
                 )}
             </h3>
-
             {userId && <p>قیمت خرید: {formatNumber(data.buyPrice)} ت</p>}
             {userId && <p>قیمت رسمی: {formatNumber(data.twentyProfitPrice)} ت</p>}
-            <p> {formatNumber(data.salePrice)} تومان</p>
+            <p> {formatNumber(data.dolarProfit * globalDolar)} تومان</p>
             {data.buyCount>=1 &&
             <p
                 style={{
