@@ -74,7 +74,7 @@ export function ProductProvider({ children }) {
 
         try {
             const res = await fetch(
-                // "http://localhost:8080/api/inc/rease_stock.php"
+                // "http://localhost:8080/api/increase_stock.php"
                 "/api/increase_stock.php"
                 , {
                 method: "POST",

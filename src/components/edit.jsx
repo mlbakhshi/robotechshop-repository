@@ -66,7 +66,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
 
     const initialValues = productToEdit || {
         ProductName: "",
-        StorageId: "",
+        // StorageId: "",
         Category: "",
         Famous: "",
         BuyCount: 0,
@@ -98,7 +98,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
 
             // بقیه اطلاعات فرم را اضافه کن
             formData.append("ProductName", values.ProductName);
-            formData.append("StorageId", values.StorageId);
+            // formData.append("StorageId", values.StorageId);
             formData.append("Category", values.Category);
             formData.append("BuyCount", values.BuyCount);
             formData.append("BuyPrice", values.BuyPrice);
@@ -152,10 +152,10 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                     <label className="ml-2">نام کالا</label>
                                     <Field className="width_75" type="text" name="ProductName" placeholder="نام کالا"/>
                                 </div>
-                                <div className="col-md-4 col-xs-12 mt-2">
-                                    <label className="ml-2">شناسه انبار</label>
-                                    <Field type="text" name="StorageId" placeholder="شناسه انبار"/>
-                                </div>
+                                {/*<div className="col-md-4 col-xs-12 mt-2">*/}
+                                {/*    <label className="ml-2">شناسه انبار</label>*/}
+                                {/*    <Field type="text" name="StorageId" placeholder="شناسه انبار"/>*/}
+                                {/*</div>*/}
                                 <div className="col-md-4 col-xs-12 mt-2">
                                     <label className="ml-2">دسته‌بندی</label>
                                     <Field as="select" name="Category" className="">
