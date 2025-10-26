@@ -8,8 +8,8 @@ import touch from "../assets/touch.jpg";
 // حالا globalValue به عنوان پارامتر گرفته می‌شود
 const fetchCategoriesProducts = async (categoryId) => {
   try {
-    // const response = await fetch(`/api/get_categories_products.php?categoryId=${categoryId}`);
-    const response = await fetch(`http://localhost:8080/api/get_categories_products.php?categoryId=${categoryId}`);
+    const response = await fetch(`/api/get_categories_products.php?categoryId=${categoryId}`);
+    // const response = await fetch(`http://localhost:8080/api/get_categories_products.php?categoryId=${categoryId}`);
     const data = await response.json();
     const productsArray = data.products;
 

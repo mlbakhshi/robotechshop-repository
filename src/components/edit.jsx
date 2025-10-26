@@ -113,8 +113,8 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                 // اگر می‌خواهی آدرس/نام فایل قبلی را ارسال کنی (اختیاری)
                 formData.append("ExistingProductImg", values.ProductImg);
             }
-            const response = await fetch("http://localhost:8080/api/save_product.php", {
-            // const response = await fetch(`api/save_product.php`, {
+            // const response = await fetch("http://localhost:8080/api/save_product.php", {
+            const response = await fetch(`api/save_product.php`, {
                 method: "POST",
                 body: formData,
             });
@@ -166,6 +166,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                         <option value="4">قطعه</option>
                                         <option value="6">ابزارآلات</option>
                                         <option value="7">کیت</option>
+                                        <option value="8">باتری</option>
                                     </Field>
                                 </div>
                             </div>

@@ -46,7 +46,8 @@ const Shop = () => {
         3: "images/sensors.webp",
         4: "images/device.png",
         6: "images/abzar.jfif",
-        7: "images/kit.jfif"
+        7: "images/kit.jfif",
+        8: "images/batteries.jpg"
     };
 
     return (
