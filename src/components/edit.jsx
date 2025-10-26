@@ -66,7 +66,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
 
     const initialValues = productToEdit || {
         ProductName: "",
-        // StorageId: "",
+        StorageId: "",
         Category: "",
         Famous: "",
         BuyCount: 0,
@@ -98,7 +98,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
 
             // بقیه اطلاعات فرم را اضافه کن
             formData.append("ProductName", values.ProductName);
-            // formData.append("StorageId", values.StorageId);
+            formData.append("StorageId", values.StorageId);
             formData.append("Category", values.Category);
             formData.append("BuyCount", values.BuyCount);
             formData.append("BuyPrice", values.BuyPrice);
@@ -113,8 +113,8 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                 // اگر می‌خواهی آدرس/نام فایل قبلی را ارسال کنی (اختیاری)
                 formData.append("ExistingProductImg", values.ProductImg);
             }
-            // const response = await fetch("http://localhost:8080/api/save_product.php", {
-            const response = await fetch(`api/save_product.php`, {
+            const response = await fetch("http://localhost:8080/api/save_product.php", {
+            // const response = await fetch(`api/save_product.php`, {
                 method: "POST",
                 body: formData,
             });

@@ -29,8 +29,8 @@ const Dolar = () => {
         }
 
         try {
-            // const res = await fetch("http://localhost:8080/api/register_dolar.php", {
-            const res = await fetch("/api/register_dolar.php", {
+            const res = await fetch("http://localhost:8080/api/register_dolar.php", {
+            // const res = await fetch("/api/register_dolar.php", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ dolar: newRate }),

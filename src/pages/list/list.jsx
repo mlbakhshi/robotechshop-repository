@@ -47,8 +47,8 @@ const List = () => {
   const checkExistingProduct = async (productName) => {
     try {
       const response = await fetch(
-        // `http://localhost:8080/api/check_product.php?ProductName=${productName}`
-            `${globalValue}/api/check_product.php?ProductName=${productName}`
+        `http://localhost:8080/api/check_product.php?ProductName=${productName}`
+            // `${globalValue}/api/check_product.php?ProductName=${productName}`
       );
 
       const data = await response.json();
@@ -100,8 +100,8 @@ const List = () => {
       }
 
       const response = await fetch(
-        // "http://localhost:8080/api/save_product.php",
-          `${globalValue}/api/save_product.php`,
+        "http://localhost:8080/api/save_product.php",
+          // `${globalValue}/api/save_product.php`,
         {
           method: "POST",
           body: formData,

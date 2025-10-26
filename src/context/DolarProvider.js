@@ -9,8 +9,8 @@ export const DolarProvider = ({ children }) => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // const res = await fetch("http://localhost:8080/api/get_dolar.php");
-                const res = await fetch("/api/get_dolar.php");
+                const res = await fetch("http://localhost:8080/api/get_dolar.php");
+                // const res = await fetch("/api/get_dolar.php");
                 const data = await res.json();
 
                 if (data.success && data.product?.DolarRate) {

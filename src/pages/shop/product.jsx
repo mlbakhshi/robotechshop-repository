@@ -63,7 +63,7 @@ console.log(globalDolar)
             </div>
 
             <h3 className="mt-3">
-                {(device === "mobile" && data.productName.length > 40) ||
+                {
                 (device !== "mobile" && data.productName.length > 20) ? (
                     <div className="ellipsis-text">{data.productName}</div>
                 ) : (
