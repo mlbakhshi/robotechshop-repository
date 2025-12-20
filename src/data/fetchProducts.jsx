@@ -9,6 +9,8 @@ import touch from "../assets/touch.jpg";
 const fetchProducts = async (globalValue) => {
   try {
     const response = await fetch(`${globalValue}/api/get_products.php`);
+    // const response = await fetch(`http://localhost:8080/api/get_products.php`);
+
     const data = await response.json();
     const productsArray = data.products;
 
@@ -24,9 +26,10 @@ const fetchProducts = async (globalValue) => {
       productName: product.ProductName,
       image: product.ProductImg ? product.ProductImg : images[index % images.length],
       buyPrice: product.BuyPrice,
+      referencePrice: product.ReferencePrice,
       twentyProfitPrice: product.TwentyProfit,
-      salePrice: product.SalePrice,
-      dolarProfit: product.DolarProfit,
+      // salePrice: product.SalePrice,
+      // dolarProfit: product.DolarProfit,
       buyCount: product.BuyCount,
       StorageId: product.StorageId,
     }));

@@ -11,19 +11,30 @@ import {DolarContext} from "../context/DolarProvider";
 // 🔹 نسخه ساده ProfitCalculator داخل Form
 const ProfitCalculator = () => {
     const formik = useFormikContext();
+    const { globalDolar, loading } = useContext(DolarContext);
     useEffect(() => {
-        if (formik.values.BuyPrice) {
-            const buyPrice = parseFloat(formik.values.BuyPrice);
-            if (!isNaN(buyPrice)) {
-                const profit = buyPrice * 1.2;
-                const roundedProfit = Math.round(profit / 100) * 100;
-                // 🔹 فقط وقتی مقدار متفاوت است ست کن
-                if (formik.values.TwentyProfit !== roundedProfit) {
-                    formik.setFieldValue("TwentyProfit", roundedProfit);
+        if (formik.values.ReferencePrice) {
+            const referencePrice = parseFloat(formik.values.ReferencePrice);
+            if (!isNaN(referencePrice)) {
+                var profit = 0;
+                const DolarRate = referencePrice / globalDolar;
+                if(referencePrice<=2000){
+                    profit = 4*DolarRate;
                 }
+                else if( referencePrice>2000 && referencePrice<= 10000){
+                    profit = 2*DolarRate;
+                }
+                else if( referencePrice>10000 && referencePrice<= 100000 ){
+                    profit = 1.5*DolarRate;
+                }
+                else if(referencePrice > 100000){
+                    profit = 1.3*DolarRate;
+                }
+                const roundedProfit = parseFloat(profit.toFixed(2));
+                formik.setFieldValue("TwentyProfit", roundedProfit);
             }
         }
-    }, [formik.values.BuyPrice]); // 🔹 فقط BuyPrice در dependency
+    }, [formik.values.ReferencePrice]); // 🔹 فقط ReferencePrice در dependency
 
     return null;
 };
@@ -34,18 +45,18 @@ const DolarProfitCalculator = () => {
 
     useEffect(() => {
         // فقط وقتی داده‌ی دلار آماده شد و عدد معتبر بود
-        if (!loading && globalDolar && formik.values.SalePrice) {
-            const salePrice = parseFloat(formik.values.SalePrice);
+        if (!loading && globalDolar) {
+            const twentyProfit = parseFloat(formik.values.TwentyProfit);
 
-            if (!isNaN(salePrice) && !isNaN(globalDolar)) {
-                const dolarProfit = salePrice / globalDolar;
-                const rounded = parseFloat(dolarProfit.toFixed(2)); // گرد کردن برای تمیزی عدد
-                if (formik.values.DolarProfit !== rounded) {
-                    formik.setFieldValue("DolarProfit", rounded);
+            if (!isNaN(twentyProfit) && !isNaN(globalDolar)) {
+                const salePrice = twentyProfit * globalDolar;
+                const rounded = parseFloat(salePrice.toFixed(2)); // گرد کردن برای تمیزی عدد
+                if (formik.values.SalePrice !== rounded) {
+                    formik.setFieldValue("SalePrice", rounded);
                 }
             }
         }
-    }, [formik.values.SalePrice, globalDolar, loading]); // 👈 وابستگی‌ها
+    }, [formik.values.TwentyProfit, globalDolar, loading]); // 👈 وابستگی‌ها
 };
 
 const DatePickerField = ({ field, form }) => {
@@ -70,13 +81,18 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
         Category: "",
         Famous: "",
         BuyCount: 0,
+        ReferencePrice: "",
         BuyPrice: "",
         TwentyProfit: "",
-        DolarProfit: "",
-        SalePrice: "",
+        // SalePrice: "",
         ProductImg: null,
     };
 
+    const toEnglishNumber = (str) => {
+        if (!str) return str;
+        const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+        return str.replace(/[۰-۹]/g, d => persianDigits.indexOf(d));
+    };
     const validationSchema = Yup.object({
         // ProductName: Yup.string().required("لطفا نام کالا را وارد کنید"),
         // // StorageId: Yup.string(),
@@ -102,9 +118,9 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
             formData.append("Category", values.Category);
             formData.append("BuyCount", values.BuyCount);
             formData.append("BuyPrice", values.BuyPrice);
+            formData.append("ReferencePrice", values.ReferencePrice);
             formData.append("TwentyProfit", values.TwentyProfit);
-            formData.append("DolarProfit", values.DolarProfit);
-            formData.append("SalePrice", values.SalePrice);
+            // formData.append("SalePrice", values.SalePrice);
 
             // اگر فایل جدید انتخاب شده => append به عنوان فایل
             if (values.ProductImg instanceof File) {
@@ -113,6 +129,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                 // اگر می‌خواهی آدرس/نام فایل قبلی را ارسال کنی (اختیاری)
                 formData.append("ExistingProductImg", values.ProductImg);
             }
+
             // const response = await fetch("http://localhost:8080/api/save_product.php", {
             const response = await fetch(`api/save_product.php`, {
                 method: "POST",
@@ -152,10 +169,6 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                     <label className="ml-2">نام کالا</label>
                                     <Field className="width_75" type="text" name="ProductName" placeholder="نام کالا"/>
                                 </div>
-                                {/*<div className="col-md-4 col-xs-12 mt-2">*/}
-                                {/*    <label className="ml-2">شناسه انبار</label>*/}
-                                {/*    <Field type="text" name="StorageId" placeholder="شناسه انبار"/>*/}
-                                {/*</div>*/}
                                 <div className="col-md-4 col-xs-12 mt-2">
                                     <label className="ml-2">دسته‌بندی</label>
                                     <Field as="select" name="Category" className="">
@@ -186,20 +199,19 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                     <NumberFormatInput type="text" name="BuyPrice" placeholder="قیمت خرید"/>
                                 </div>
                                 <div className="col-md-3 col-xs-12 mt-3">
-                                    <label className="ml-2">سود 20 درصد</label>
-                                    <NumberFormatInput type="text" name="TwentyProfit" placeholder="سود 20 درصد"
+                                    <label className="ml-2">قیمت مرجع فروش</label>
+                                    <NumberFormatInput type="text" name="ReferencePrice" placeholder="قیمت مرجع فروش"/>
+                                </div>
+                                <div className="col-md-3 col-xs-12 mt-3">
+                                    <label className="ml-2">فروش به نرخ دلار</label>
+                                    <NumberFormatInput type="text" name="TwentyProfit" placeholder="فروش به نرخ دلار"
                                                        readOnly/>
                                 </div>
 
-                                <div className="col-md-3 col-xs-12 mt-3">
-                                    <label className="ml-2">قیمت فروش</label>
-                                    <NumberFormatInput type="text" name="SalePrice" placeholder="قیمت فروش"/>
-                                </div>
-                                <div className="col-md-3 col-xs-12 mt-3">
-                                    <label className="ml-2">تبدیل به دلار</label>
-                                    <NumberFormatInput type="text" name="DolarProfit" placeholder="قیمت دلار"
-                                                       readOnly/>
-                                </div>
+                                {/*<div className="col-md-3 col-xs-12 mt-3">*/}
+                                {/*    <label className="ml-2">قیمت فروش</label>*/}
+                                {/*    <NumberFormatInput type="text" name="SalePrice" placeholder="قیمت فروش"/>*/}
+                                {/*</div>*/}
                             </div>
                             <input
                                 name="ProductImg"

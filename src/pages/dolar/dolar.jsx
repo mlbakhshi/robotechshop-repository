@@ -22,11 +22,11 @@ const Dolar = () => {
             return;
         }
 
-        // بررسی نرخ فعلی از Context
-        if (!loading && globalDolar && newRate <= globalDolar) {
-            setMessage("✅ نرخ دلار کمتر یا برابر مقدار فعلی است. نیازی به تغییر نیست.");
-            return; // ارسال به سرور متوقف می‌شود
-        }
+        // // بررسی نرخ فعلی از Context
+        // if (!loading && globalDolar && newRate <= globalDolar) {
+        //     setMessage("✅ نرخ دلار کمتر یا برابر مقدار فعلی است. نیازی به تغییر نیست.");
+        //     return; // ارسال به سرور متوقف می‌شود
+        // }
 
         try {
             // const res = await fetch("http://localhost:8080/api/register_dolar.php", {

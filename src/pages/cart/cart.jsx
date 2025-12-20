@@ -3,10 +3,12 @@ import { ShopContext } from "../../context/shopContext";
 import CartItem from "./CartItem";
 import { useDeviceType } from "../../hook/useDeviceType";
 import { getCookie } from "../../utility/cookie";
+import {DolarContext} from "../../context/DolarProvider";
 
 const Cart = () => {
     const { cartItems, setCartItems, removeFromCart, clearCart } = useContext(ShopContext);
     const [totalPrices, setTotalPrices] = useState({});
+    const { globalDolar, loading } = useContext(DolarContext);
     const device = useDeviceType();
     const userId = getCookie("userId");
 
@@ -14,7 +16,7 @@ const Cart = () => {
     useEffect(() => {
         const totals = {};
         cartItems.forEach(item => {
-            totals[item.id] = item.salePrice * (item.count || 1);
+            totals[item.id] = item.twentyProfitPrice * (item.count || 1) * globalDolar;
         });
         setTotalPrices(totals);
     }, [cartItems]);
@@ -40,7 +42,7 @@ const Cart = () => {
         const payload = cartItems.map(item => ({
             ProductIdRef: item.id,
             Count: item.count,
-            Price: item.salePrice * item.count,
+            Price: item.twentyProfitPrice * item.count * globalDolar,
             UserIdRef: userId,
         }));
 
@@ -99,7 +101,6 @@ const Cart = () => {
                         <span className="text-primary fw-bold">{formatNumber(grandTotal)} تومان</span>
                     </div>
                 )}
-                {console.log(cartItems)}
                 {userId && cartItems.length > 0 && (
                     <button type="button" onClick={onBuyAllItems} className="btn btn-success mt-3">
                         ثبت سفارش

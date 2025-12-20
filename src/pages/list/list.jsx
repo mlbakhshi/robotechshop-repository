@@ -11,14 +11,14 @@ const ProfitCalculator = ({ checkExistingProduct }) => {
   const { values, setFieldValue } = useFormikContext();
 
   useEffect(() => {
-    if (values.BuyPrice) {
-      const buyPrice = parseFloat(values.BuyPrice);
-      if (!isNaN(buyPrice)) {
-        const profit = buyPrice * 1.2;
+    if (values.ReferencePrice) {
+      const ReferencePrice = parseFloat(values.ReferencePrice);
+      if (!isNaN(ReferencePrice)) {
+        const profit = ReferencePrice * 1.2;
         setFieldValue("TwentyProfit", profit.toFixed(0));
       }
     }
-  }, [values.BuyPrice, setFieldValue]);
+  }, [values.ReferencePrice, setFieldValue]);
 
   useEffect(() => {
     if (values.ProductName) {
@@ -70,6 +70,7 @@ const List = () => {
     Category: "",
     BuyCount: 0,
     BuyPrice: "",
+    ReferencePrice: "",
     TwentyProfit: "",
     SalePrice: "",
     ProductImg: null,
@@ -83,7 +84,8 @@ const List = () => {
       .required("لطفا تعداد خرید را وارد کنید")
       .positive()
       .integer(),
-    BuyPrice: Yup.string().required("لطفا قیمت خرید را وارد کنید"),
+    BuyPrice: Yup.string().required("لطفا قیمت  خرید را وارد کنید"),
+    ReferencePrice: Yup.string().required("لطفا قیمت مرجع خرید را وارد کنید"),
     TwentyProfit: Yup.string().required("لطفا سود ۲۰ درصد را وارد کنید"),
     SalePrice: Yup.string().required("لطفا قیمت فروش را وارد کنید"),
     ProductImg: Yup.mixed(),
@@ -185,11 +187,11 @@ const List = () => {
 
                 }
                 <div className="col-md-4">
-                  <label>قیمت خرید</label>
-                  <NumberFormatInput type="text" name="BuyPrice" placeholder="قیمت خرید" />
+                  <label>قیمت مرجع فروش</label>
+                  <NumberFormatInput type="text" name="ReferencePrice" placeholder="قیمت مرجع فروش" />
                 </div>
                 <div className="col-md-4">
-                  <label>سود 20 درصد</label>
+                  <label>فروش به نرخ دلار</label>
                   <Field type="text" name="TwentyProfit" readOnly />
                 </div>
                 <div className="col-md-4">

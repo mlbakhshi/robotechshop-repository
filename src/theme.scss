@@ -80,8 +80,9 @@ body{
     }
   }
   .admin-height{
-    height: 400px;
+    height: 366px;
   }
+
   .user-height{
     height: 315px;
   }
@@ -272,7 +273,8 @@ body{
 .ellipsis-text {
   white-space: nowrap;       /* جلوگیری از رفتن متن به خط بعد */
   overflow: hidden;          /* مخفی کردن اضافه متن */
-  text-overflow: ellipsis;   /* اضافه متن به شکل ... نمایش داده شود */
+  //text-overflow: ellipsis;   /* اضافه متن به شکل ... نمایش داده شود */
+  text-wrap: auto;
 }
 
 .add-to-card-position{

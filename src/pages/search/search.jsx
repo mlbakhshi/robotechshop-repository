@@ -23,7 +23,9 @@ const Search = () => {
   };
 
   const handleSubmit = async (values, { setSubmitting }) => {
+
     try {
+      console.log("dfj")
       const response = await fetch(
         // `http://localhost:8080/api/check_product.php?ProductName=${values.ProductName}`
             `${globalValue}/api/check_product.php?ProductName=${encodeURIComponent(values.ProductName)}`

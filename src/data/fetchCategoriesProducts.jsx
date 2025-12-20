@@ -25,6 +25,7 @@ const fetchCategoriesProducts = async (categoryId) => {
       productName: product.ProductName,
       image: product.ProductImg ? product.ProductImg : images[index % images.length],
       buyPrice: product.BuyPrice,
+      referencePrice: product.ReferencePrice,
       twentyProfitPrice: product.TwentyProfit,
       salePrice: product.SalePrice,
       dolarProfit: product.DolarProfit,

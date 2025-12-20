@@ -1,15 +1,17 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
-import React, { useEffect, useState } from "react";
+import React, {useContext, useEffect, useState} from "react";
 import { useDeviceType } from "../../hook/useDeviceType";
+import {DolarContext} from "../../context/DolarProvider";
 
 const CartItem = ({ data, onQuantityChange, onRemove }) => {
     // 🧩 استفاده از count به جای quantity
     const [quantity, setQuantity] = useState(data.count || 1);
-    const [totalPrice, setTotalPrice] = useState(data.salePrice * quantity);
+    const { globalDolar, loading } = useContext(DolarContext);
+    const [totalPrice, setTotalPrice] = useState(data.twentyProfitPrice * globalDolar * quantity);
 
     useEffect(() => {
-        const newTotal = data.salePrice * quantity;
+        const newTotal = data.twentyProfitPrice * globalDolar * quantity;
         setTotalPrice(newTotal);
         if (onQuantityChange) onQuantityChange(data.id, newTotal, quantity);
     }, [quantity, data.salePrice]);
@@ -29,7 +31,7 @@ const CartItem = ({ data, onQuantityChange, onRemove }) => {
             <div className="col-md-4">
                 <p className="mb-1 fw-bold">{data.productName}</p>
                 <p className="text-muted mb-1">کد: {(data.StorageId || "").replace(/%/g, "")}</p>
-                <p className="mb-1">{formatNumber(data.salePrice)} تومان</p>
+                <p className="mb-1">{formatNumber(data.twentyProfitPrice * globalDolar)} تومان</p>
             </div>
 
             {/* تصویر */}
@@ -47,7 +49,7 @@ const CartItem = ({ data, onQuantityChange, onRemove }) => {
                     <FontAwesomeIcon icon={faPlus} />
                 </button>
             </div>
-
+            {console.log(data)}
             {/* قیمت کل */}
             <div className="col-md-2 text-center">
                 <span className="fw-bold text-danger">{formatNumber(totalPrice)} تومان</span>

@@ -77,10 +77,10 @@ body{
     }
   }
   .admin-height{
-    height: 400px;
+    height: 425px;
   }
   .user-height{
-    height: 315px;
+    height: 328px;
   }
 }
 
@@ -193,7 +193,7 @@ body{
 .edit-position{
   margin-top: 10px;
   position: relative;
-  top: -387px;
+  top: -370px;
   right: 1px;
   width: 42px;
   .edit-position-btn{
@@ -243,9 +243,10 @@ body{
 }
 
 .ellipsis-text {
-  white-space: nowrap;       /* جلوگیری از رفتن متن به خط بعد */
-  overflow: hidden;          /* مخفی کردن اضافه متن */
-  text-overflow: ellipsis;   /* اضافه متن به شکل ... نمایش داده شود */
+  //white-space: nowrap;       /* جلوگیری از رفتن متن به خط بعد */
+  //overflow: hidden;          /* مخفی کردن اضافه متن */
+  //text-overflow: ellipsis;   /* اضافه متن به شکل ... نمایش داده شود */
+  text-wrap: auto;
 }
 .add-to-card-position{
   text-align: center;
@@ -258,7 +259,7 @@ body{
   top: -302px;
 }
 .add-to-card-position-admin{
-  top: -374px;
+  top: -350px;
 }
 .add-to-card-button{
   background-color: transparent;
