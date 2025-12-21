@@ -9,7 +9,7 @@ import {DolarContext} from "../../context/DolarProvider";
 const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
     const userId = getCookie("userId");
     const { globalDolar, loading } = useContext(DolarContext);
-    const isDisabled = data.buyCount < 1;
+    // const isDisabled = data.buyCount < 1;
 
     const formatNumber = (num) => {
         if (num === null || num === undefined || isNaN(num)) return "";
@@ -53,7 +53,7 @@ const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
         <div
             className={
                 "product-card " +
-                (isDisabled ? "product-disabled " : "") +
+                // (isDisabled ? "product-disabled " : "") +
                 (userId ? "admin-height" : "user-height")
             }
             style={{ position: "relative" }}
