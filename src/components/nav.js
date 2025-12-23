@@ -4,6 +4,7 @@ import { faShoppingCart } from "@fortawesome/free-solid-svg-icons";
 import { useContext, useState } from "react";
 import { ShopContext } from "../context/shopContext";
 import "./nav.css";
+
 import { getCookie } from "../utility/cookie";
 import Logout from "../pages/logout/logout";
 import {useDeviceType} from "../hook/useDeviceType";
@@ -70,14 +71,19 @@ const Nav = () => {
                             </li>
                             {userId && (
                                 <li className="nav-item">
-                                    <Link to="/search" className="nav-link" style={{color: "black"}}>کالای جدید</Link>
+                                    <Link to="/search" className="nav-link" style={{color: "black"}}>پنل کاربری</Link>
                                 </li>
                             )}
-                            {userId && (
-                                <li className="nav-item">
-                                    <Link to="/dolar" className="nav-link" style={{color: "black"}}>قیمت دلار</Link>
-                                </li>
-                            )}
+                            {/*{userId && (*/}
+                            {/*    <li className="nav-item">*/}
+                            {/*        <Link to="/search" className="nav-link" style={{color: "black"}}>کالای جدید</Link>*/}
+                            {/*    </li>*/}
+                            {/*)}*/}
+                            {/*{userId && (*/}
+                            {/*    <li className="nav-item">*/}
+                            {/*        <Link to="/dolar" className="nav-link" style={{color: "black"}}>قیمت دلار</Link>*/}
+                            {/*    </li>*/}
+                            {/*)}*/}
                             {!userId && (
                                 <li className="nav-item">
                                     <Link to="/register" className="nav-link" style={{color: "black"}}>ثبت
@@ -120,13 +126,24 @@ const Nav = () => {
                                     </p>
                                 </Link>
                             </li>
+                            {/*{userId && (*/}
+                            {/*    <li className="nav-item">*/}
+                            {/*        <Link to="/search" className="nav-link" style={{color: "black"}}>*/}
+                            {/*            <i className="fa fa-plus-square"></i>*/}
+                            {/*            <p>*/}
+                            {/*                کالای جدید*/}
+                            {/*            </p>*/}
+                            {/*        </Link>*/}
+                            {/*    </li>*/}
+                            {/*)}*/}
                             {userId && (
                                 <li className="nav-item">
                                     <Link to="/search" className="nav-link" style={{color: "black"}}>
-                                        <i className="fa fa-plus-square"></i>
+                                        <i className="fa  fas fa-user-alt"></i>
                                         <p>
-                                            کالای جدید
+                                            پنل کاربری
                                         </p>
+
                                     </Link>
                                 </li>
                             )}
@@ -141,17 +158,17 @@ const Nav = () => {
                                     </Link>
                                 </li>
                             )}
-                            {userId && (
-                                <li className="nav-item">
-                                    <Link to="/dolar" className="nav-link" style={{color: "black"}}>
-                                        <i className="fa fa-usd"></i>
-                                        <p>
-                                            قیمت دلار
-                                        </p>
+                            {/*{userId && (*/}
+                            {/*    <li className="nav-item">*/}
+                            {/*        <Link to="/dolar" className="nav-link" style={{color: "black"}}>*/}
+                            {/*            <i className="fa fa-usd"></i>*/}
+                            {/*            <p>*/}
+                            {/*                قیمت دلار*/}
+                            {/*            </p>*/}
 
-                                    </Link>
-                                </li>
-                            )}
+                            {/*        </Link>*/}
+                            {/*    </li>*/}
+                            {/*)}*/}
                             {userId && (
                                 <li className="nav-item">
                                 <button

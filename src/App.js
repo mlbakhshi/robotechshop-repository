@@ -18,6 +18,8 @@ import ProductDetail from "./pages/product/ProductDetail";
 import {ProductProvider} from "./context/ProductContext";
 import Dolar from "./pages/dolar/dolar";
 import {DolarProvider} from "./context/DolarProvider";
+import Panel from "./pages/panel/panel";
+import Report from "./pages/report/report";
 
 
 function App() {
@@ -46,6 +48,8 @@ function App() {
                   <Route path="/" element={<Navigate to="/shop" />} />
                   <Route path="/cart" element={<Cart />} />
                   <Route path="/search" element={<Search />} />
+                  <Route path="/panel" element={<Panel />} />
+                  <Route path="/report" element={<Report />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/edit/:id" element={<Edit />} />

@@ -317,3 +317,13 @@ body{
   pointer-events: none; /* همه کلیک‌ها غیرفعال */
   filter: grayscale(0.7);
 }
+.navbar-menu{
+  .navbar__list{
+    display: flex !important;
+    justify-content: space-between;
+  }
+}
+.navbar__li-box:first-child {
+  margin-top:15px !important;
+
+}
