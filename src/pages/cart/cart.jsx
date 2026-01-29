@@ -100,7 +100,7 @@ const Cart = () => {
 
             <div className="col-md-5 common-box-cart">
                 <p>تعداد {cartItems.length} محصول در سبد خرید</p>
-                {cartItems.length > 0 && (
+                {userId && cartItems.length > 0 && (
                     <div>
                         <div className="border-top pt-3 mt-3 text-center">
                             <strong>مجموع نهایی قیمت خرید:</strong>{" "}

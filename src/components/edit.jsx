@@ -51,6 +51,7 @@ const DolarProfitCalculator = () => {
             if (!isNaN(twentyProfit) && !isNaN(globalDolar)) {
                 const salePrice = twentyProfit * globalDolar;
                 const rounded = parseFloat(salePrice.toFixed(2)); // گرد کردن برای تمیزی عدد
+                console.log(parseFloat(salePrice.toFixed(2)));
                 if (formik.values.SalePrice !== rounded) {
                     formik.setFieldValue("SalePrice", rounded);
                 }
@@ -84,7 +85,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
         ReferencePrice: "",
         BuyPrice: "",
         TwentyProfit: "",
-        // SalePrice: "",
+        SalePrice: "",
         ProductImg: null,
     };
 
@@ -120,7 +121,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
             formData.append("BuyPrice", values.BuyPrice);
             formData.append("ReferencePrice", values.ReferencePrice);
             formData.append("TwentyProfit", values.TwentyProfit);
-            // formData.append("SalePrice", values.SalePrice);
+            formData.append("SalePrice", values.SalePrice);
 
             // اگر فایل جدید انتخاب شده => append به عنوان فایل
             if (values.ProductImg instanceof File) {
@@ -208,10 +209,10 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                                        readOnly/>
                                 </div>
 
-                                {/*<div className="col-md-3 col-xs-12 mt-3">*/}
-                                {/*    <label className="ml-2">قیمت فروش</label>*/}
-                                {/*    <NumberFormatInput type="text" name="SalePrice" placeholder="قیمت فروش"/>*/}
-                                {/*</div>*/}
+                                <div className="col-md-3 col-xs-12 mt-3">
+                                    <label className="ml-2">قیمت فروش</label>
+                                    <NumberFormatInput type="text" name="SalePrice" placeholder="قیمت فروش"/>
+                                </div>
                             </div>
                             <input
                                 name="ProductImg"
