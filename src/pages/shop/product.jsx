@@ -71,9 +71,9 @@ const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
                 )}
             </h3>
             {userId && <p>قیمت خرید: {formatNumber(data.buyPrice)} ت</p>}
-            {userId && <p>قیمت مرجع فروش: {formatNumber(data.referencePrice)} ت</p>}
+            {userId && <p>قیمت 30% سود: {formatNumber(data.referencePrice)} ت</p>}
             {/*{userId && <p>قیمت رسمی: {formatNumber(data.twentyProfitPrice)} ت</p>}*/}
-            <p> {formatNumber(data.twentyProfitPrice * globalDolar)} تومان</p>
+            <p> {formatNumber(data.salePrice)} تومان</p>
             {data.buyCount>=1 &&
             <p
                 style={{

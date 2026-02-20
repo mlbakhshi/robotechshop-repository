@@ -13,28 +13,30 @@ const ProfitCalculator = () => {
     const formik = useFormikContext();
     const { globalDolar, loading } = useContext(DolarContext);
     useEffect(() => {
+        if (!globalDolar) return;
+
         if (formik.values.ReferencePrice) {
-            const referencePrice = parseFloat(formik.values.ReferencePrice);
-            if (!isNaN(referencePrice)) {
-                var profit = 0;
-                const DolarRate = referencePrice / globalDolar;
-                if(referencePrice<=2000){
-                    profit = 4*DolarRate;
-                }
-                else if( referencePrice>2000 && referencePrice<= 10000){
-                    profit = 2*DolarRate;
-                }
-                else if( referencePrice>10000 && referencePrice<= 100000 ){
-                    profit = 1.5*DolarRate;
-                }
-                else if(referencePrice > 100000){
-                    profit = 1.3*DolarRate;
-                }
+            const buyPrice = parseFloat(formik.values.BuyPrice);
+            if (!isNaN(buyPrice)) {
+                let profit = 0;
+                // const dolarRate = referencePrice / globalDolar;
+
+                // if (referencePrice <= 2000) {
+                //     profit = 4 * dolarRate;
+                // } else if (referencePrice <= 10000) {
+                //     profit = 2 * dolarRate;
+                // } else if (referencePrice <= 100000) {
+                //     profit = 1.5 * dolarRate;
+                // } else {
+                //     profit = 1.3 * dolarRate;
+                // }
+
+                profit = buyPrice * 1.3;
                 const roundedProfit = parseFloat(profit.toFixed(2));
-                formik.setFieldValue("TwentyProfit", roundedProfit);
+                formik.setFieldValue("ReferencePrice", roundedProfit);
             }
         }
-    }, [formik.values.ReferencePrice]); // 🔹 فقط ReferencePrice در dependency
+    }, [formik.values.BuyPrice]);
 
     return null;
 };
@@ -43,21 +45,18 @@ const DolarProfitCalculator = () => {
     const formik = useFormikContext();
     const { globalDolar, loading } = useContext(DolarContext);
 
-    useEffect(() => {
-        // فقط وقتی داده‌ی دلار آماده شد و عدد معتبر بود
-        if (!loading && globalDolar) {
-            const twentyProfit = parseFloat(formik.values.TwentyProfit);
-
-            if (!isNaN(twentyProfit) && !isNaN(globalDolar)) {
-                const salePrice = twentyProfit * globalDolar;
-                const rounded = parseFloat(salePrice.toFixed(2)); // گرد کردن برای تمیزی عدد
-                console.log(parseFloat(salePrice.toFixed(2)));
-                if (formik.values.SalePrice !== rounded) {
-                    formik.setFieldValue("SalePrice", rounded);
-                }
-            }
-        }
-    }, [formik.values.TwentyProfit, globalDolar, loading]); // 👈 وابستگی‌ها
+    // useEffect(() => {
+    //     if (!loading && globalDolar) {
+    //         const twentyProfit = parseFloat(formik.values.TwentyProfit);
+    //         if (!isNaN(twentyProfit) && !isNaN(globalDolar)) {
+    //             const salePrice = twentyProfit * globalDolar;
+    //             const rounded = parseFloat(salePrice.toFixed(2)); // گرد کردن برای تمیزی عدد
+    //             if (formik.values.SalePrice !== rounded) {
+    //                 formik.setFieldValue("SalePrice", rounded);
+    //             }
+    //         }
+    //     }
+    // }, [formik.values.TwentyProfit, globalDolar, loading]); // 👈 وابستگی‌ها
 };
 
 const DatePickerField = ({ field, form }) => {
@@ -84,7 +83,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
         BuyCount: 0,
         ReferencePrice: "",
         BuyPrice: "",
-        TwentyProfit: "",
+        // TwentyProfit: "",
         SalePrice: "",
         ProductImg: null,
     };
@@ -120,7 +119,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
             formData.append("BuyCount", values.BuyCount);
             formData.append("BuyPrice", values.BuyPrice);
             formData.append("ReferencePrice", values.ReferencePrice);
-            formData.append("TwentyProfit", values.TwentyProfit);
+            // formData.append("TwentyProfit", values.TwentyProfit);
             formData.append("SalePrice", values.SalePrice);
 
             // اگر فایل جدید انتخاب شده => append به عنوان فایل
@@ -200,14 +199,14 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                     <NumberFormatInput type="text" name="BuyPrice" placeholder="قیمت خرید"/>
                                 </div>
                                 <div className="col-md-3 col-xs-12 mt-3">
-                                    <label className="ml-2">قیمت مرجع فروش</label>
-                                    <NumberFormatInput type="text" name="ReferencePrice" placeholder="قیمت مرجع فروش"/>
+                                    <label className="ml-2">قیمت مرجع فروش با سود 30%</label>
+                                    <NumberFormatInput type="text" name="ReferencePrice" placeholder="قیمت مرجع فروش با سود 30%"/>
                                 </div>
-                                <div className="col-md-3 col-xs-12 mt-3">
-                                    <label className="ml-2">فروش به نرخ دلار</label>
-                                    <NumberFormatInput type="text" name="TwentyProfit" placeholder="فروش به نرخ دلار"
-                                                       readOnly/>
-                                </div>
+                                {/*<div className="col-md-3 col-xs-12 mt-3">*/}
+                                {/*    <label className="ml-2">فروش به نرخ دلار</label>*/}
+                                {/*    <NumberFormatInput type="text" name="TwentyProfit" placeholder="فروش به نرخ دلار"*/}
+                                {/*                       readOnly/>*/}
+                                {/*</div>*/}
 
                                 <div className="col-md-3 col-xs-12 mt-3">
                                     <label className="ml-2">قیمت فروش</label>

@@ -187,8 +187,8 @@ const List = () => {
 
                 }
                 <div className="col-md-4">
-                  <label>قیمت مرجع فروش</label>
-                  <NumberFormatInput type="text" name="ReferencePrice" placeholder="قیمت مرجع فروش" />
+                  <label>قیمت 30% سود</label>
+                  <NumberFormatInput type="text" name="ReferencePrice" placeholder="قیمت 30% سود" />
                 </div>
                 <div className="col-md-4">
                   <label>فروش به نرخ دلار</label>
