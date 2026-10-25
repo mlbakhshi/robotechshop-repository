@@ -32,6 +32,7 @@ const fetchProducts = async (globalValue) => {
       // dolarProfit: product.DolarProfit,
       buyCount: product.BuyCount,
       StorageId: product.StorageId,
+      Link: product.Link,
     }));
   } catch (error) {
     console.error("خطا در دریافت کالاها:", error);

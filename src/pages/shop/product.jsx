@@ -1,7 +1,7 @@
 // src/components/Product.jsx
 import { getCookie } from "../../utility/cookie";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMinus, faPlus, faEdit, faCartPlus } from "@fortawesome/free-solid-svg-icons";
+import {faMinus, faPlus, faEdit, faCartPlus, faExternalLink} from "@fortawesome/free-solid-svg-icons";
 import React, {useContext} from "react";
 import { useDeviceType } from "../../hook/useDeviceType";
 import {DolarContext} from "../../context/DolarProvider";
@@ -142,12 +142,14 @@ const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
                     ناموجود
                 </p>
             }
-            <p>
-                کد کالا:{" "}
-                <span style={{ color: "gray" }}>
-          {(data.StorageId || "").replace(/%/g, "")}
-        </span>
-            </p>
+        {/*    <p>*/}
+        {/*        کد کالا:{" "}*/}
+        {/*        <span style={{ color: "gray" }}>*/}
+        {/*  {(data.StorageId || "").replace(/%/g, "")}*/}
+        {/*</span>*/}
+        {/*    </p>*/}
+
+
 
             {/* دکمه افزودن به سبد خرید */}
             {onAdd && (
@@ -177,6 +179,19 @@ const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
                     >
                         <FontAwesomeIcon className="icon-size" icon={faEdit} style={{ marginLeft: 6 }} />
                     </button>
+                </div>
+            )}
+
+            {userId && data.Link && (
+                <div className="edit-position">
+                    <a
+                        href={data.Link}
+                        className="edit-position-btn"
+                        style={{}}
+                        aria-label="edit-product"
+                    >
+                        <FontAwesomeIcon className="icon-size" icon={faExternalLink} style={{marginLeft: 6}}/>
+                    </a>
                 </div>
             )}
         </div>

@@ -15,7 +15,7 @@ const ProfitCalculator = () => {
     useEffect(() => {
         if (!globalDolar) return;
 
-        if (formik.values.ReferencePrice) {
+        if (formik.values.BuyPrice) {
             const buyPrice = parseFloat(formik.values.BuyPrice);
             if (!isNaN(buyPrice)) {
                 let profit = 0;
@@ -86,6 +86,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
         // TwentyProfit: "",
         SalePrice: "",
         ProductImg: null,
+        Link: null,
     };
 
     const toEnglishNumber = (str) => {
@@ -105,7 +106,7 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
     });
 
     const handleSubmit = async (values, { setSubmitting }) => {
-
+        let text = ""; // 🔹 تعریف متغیر در اینجا برای جلوگیری از ارور no-undef
         try {
             const formData = new FormData();
             if (productToEdit?.id) {
@@ -119,33 +120,36 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
             formData.append("BuyCount", values.BuyCount);
             formData.append("BuyPrice", values.BuyPrice);
             formData.append("ReferencePrice", values.ReferencePrice);
-            // formData.append("TwentyProfit", values.TwentyProfit);
             formData.append("SalePrice", values.SalePrice);
+            formData.append("Link", values.Link);
 
-            // اگر فایل جدید انتخاب شده => append به عنوان فایل
             if (values.ProductImg instanceof File) {
                 formData.append("ProductImg", values.ProductImg);
             } else if (typeof values.ProductImg === "string" && values.ProductImg !== "") {
-                // اگر می‌خواهی آدرس/نام فایل قبلی را ارسال کنی (اختیاری)
                 formData.append("ExistingProductImg", values.ProductImg);
             }
 
             // const response = await fetch("http://localhost:8080/api/save_product.php", {
-            const response = await fetch(`api/save_product.php`, {
+                const response = await fetch(`api/save_product.php`, {
                 method: "POST",
                 body: formData,
             });
 
-            const result = await response.json();
+            // 🔹 گرفتن متن پاسخ سرور برای بررسی
+            text = await response.text();
+            const result = JSON.parse(text); // تلاش برای تبدیل به JSON
+
             if (result.success) {
                 alert(result.message);
-                if (onSaved) onSaved(result.product || values); // 🔹 callback برای بروز رسانی لیست
+                if (onSaved) onSaved(result.product || values);
                 if (onClose) onClose();
             } else {
                 alert(result.message);
             }
         } catch (err) {
-            alert("خطا در ارسال اطلاعات به سرور");
+            // 🔹 چاپ متن خطا در کنسول و نمایش به کاربر برای عیب‌یابی
+            console.error("Server raw response:", text);
+            alert("خطای سرور:\n" + (text || err.message));
         } finally {
             setSubmitting(false);
         }
@@ -200,7 +204,8 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                 </div>
                                 <div className="col-md-3 col-xs-12 mt-3">
                                     <label className="ml-2">قیمت مرجع فروش با سود 30%</label>
-                                    <NumberFormatInput type="text" name="ReferencePrice" placeholder="قیمت مرجع فروش با سود 30%"/>
+                                    <NumberFormatInput type="text" name="ReferencePrice"
+                                                       placeholder="قیمت مرجع فروش با سود 30%"/>
                                 </div>
                                 {/*<div className="col-md-3 col-xs-12 mt-3">*/}
                                 {/*    <label className="ml-2">فروش به نرخ دلار</label>*/}
@@ -213,6 +218,13 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                     <NumberFormatInput type="text" name="SalePrice" placeholder="قیمت فروش"/>
                                 </div>
                             </div>
+                            <div className="d-flex flex-row mb-3 mt-5 row" style={{textAlign: "right"}}>
+                                <div className="col-md-3 col-xs-12 mt-3">
+                                    <label className="ml-2">لینک محصول</label>
+                                    <Field className="width_75" type="text" name="Link" placeholder="لینک محصول"/>
+                                </div>
+                            </div>
+
                             <input
                                 name="ProductImg"
                                 type="file"
@@ -223,11 +235,13 @@ const Edit = ({ productToEdit = null, onClose, onSaved }) => {
                                 }}
                             />
                             <div style={{marginTop: 10}}>
-                                <button className="btn btn-secondary ml-1" type="button" onClick={onClose} style={{marginRight: 8}}>
+                                <button className="btn btn-secondary ml-1" type="button" onClick={onClose}
+                                        style={{marginRight: 8}}>
                                     بستن
                                 </button>
 
-                                <button className="btn btn-success" type="submit" style={{backgroundColor: "#28a745", color: "white"}}>
+                                <button className="btn btn-success" type="submit"
+                                        style={{backgroundColor: "#28a745", color: "white"}}>
                                     ذخیره تغییرات
                                 </button>
                             </div>
