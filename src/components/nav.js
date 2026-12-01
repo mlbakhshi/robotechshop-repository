@@ -1,204 +1,178 @@
-import { Link, useNavigate } from "react-router-dom";
+import React, { useContext, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faShoppingCart } from "@fortawesome/free-solid-svg-icons";
-import { useContext, useState } from "react";
+import {
+    faShoppingCart,
+    faSearch,
+    faUser,
+    faShieldHalved,
+    faStore,
+    faRightFromBracket,
+    faRightToBracket,
+    faLock,
+} from "@fortawesome/free-solid-svg-icons";
 import { ShopContext } from "../context/shopContext";
-import "./nav.css";
-
-import { getCookie } from "../utility/cookie";
+import { useAuth } from "../context/AuthContext";
 import Logout from "../pages/logout/logout";
-import {useDeviceType} from "../hook/useDeviceType";
 
 const Nav = () => {
-    const { cartItems } = useContext(ShopContext);
-    const userId = getCookie("userId");
+    const { cart, cartItems, pendingOrdersCount } = useContext(ShopContext);
+    const { user, isLoggedIn, isAdmin, logout } = useAuth();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
-
     const [searchTerm, setSearchTerm] = useState("");
     const navigate = useNavigate();
 
-    const itemCount = cartItems?.reduce((prev, current) => prev + current.count, 0);
+    const itemCount = (cartItems || []).reduce((sum, item) => sum + Number(item.count || 0), 0);
 
-    const device = useDeviceType();
     const handleLogout = () => {
-        document.cookie = "userId=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        logout();
         setShowLogoutModal(false);
-        window.location.href = "/";
+        navigate("/shop");
     };
 
-    const handleSearch = () => {
-        navigate(`/shop?search=${encodeURIComponent(searchTerm)}`);
+    const handleSearch = (e) => {
+        if (e) e.preventDefault();
+        navigate(`/shop?search=${encodeURIComponent(searchTerm.trim())}`);
     };
 
     return (
-        <div className="navbar navbar-dark navbar-expand-lg d-flex header">
-            {/*{device === "desktop" &&*/}
-                <div className="header-logo">
-                    <a href="">
-                        <img className="logo" src="/images/header-logo1-removebg.png"
-                             alt="فروشگاه تخصصی روباتیک Robotech"/>
-                    </a>
-                </div>
-            {/*}*/}
+        <>
+            <header className="rt-header">
+                <div className="rt-header-inner">
+                    <Link to="/shop" className="rt-brand">
+                        <img
+                            src="/images/header-logo1-removebg.png"
+                            alt="فروشگاه تخصصی روباتیک Robotech"
+                        />
+                    </Link>
 
-            {/* بخش سرچ */}
-            <div className="nav-search" style={{display: "flex"}}>
-                <input
-                    style={{width: "80%", borderBottomRightRadius: "10px", borderTopRightRadius: "10px", borderColor:"unset"}}
-                    type="text"
-                    placeholder="کالای مورد نظر خود را جستجو کنید..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
-                />
-                <button onClick={handleSearch}>
-                    <i className="fa fa-search" style={{fontsize:"48px",color:"white"}}></i>
-                </button>
-            </div>
+                    <form className="rt-search-box" onSubmit={handleSearch}>
+                        <input
+                            type="text"
+                            placeholder="جستجو در قطعات، ماژول‌ها، سنسورها..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        <button type="submit" aria-label="جستجو">
+                            <FontAwesomeIcon icon={faSearch} />
+                        </button>
+                    </form>
 
-            {device === "desktop" &&
-                <div className="header-menu">
-                    <div className="container" style={{justifyContent: "end", position: "relative", top: "22%"}}>
-                        <ul className="navbar-nav">
-                            <li className="nav-item">
-                                <Link to="/" className="nav-link" style={{color: "black"}}>فروشگاه</Link>
-                            </li>
-                            <li className="nav-item">
-                                <Link to="/cart" className="nav-link" style={{color: "black"}}>
-                                    <FontAwesomeIcon icon={faShoppingCart}/>
-                                    <span className="nav-bar-badget"> {itemCount} </span>
-                                </Link>
-                            </li>
-                            {userId && (
-                                <li className="nav-item">
-                                    <Link to="/search" className="nav-link" style={{color: "black"}}>پنل کاربری</Link>
-                                </li>
-                            )}
-                            {/*{userId && (*/}
-                            {/*    <li className="nav-item">*/}
-                            {/*        <Link to="/search" className="nav-link" style={{color: "black"}}>کالای جدید</Link>*/}
-                            {/*    </li>*/}
-                            {/*)}*/}
-                            {/*{userId && (*/}
-                            {/*    <li className="nav-item">*/}
-                            {/*        <Link to="/dolar" className="nav-link" style={{color: "black"}}>قیمت دلار</Link>*/}
-                            {/*    </li>*/}
-                            {/*)}*/}
-                            {!userId && (
-                                <li className="nav-item">
-                                    <Link to="/register" className="nav-link" style={{color: "black"}}>ثبت
-                                        نام/ورود</Link>
-                                </li>
-                            )}
-                            {userId && (
-                                <li className="nav-item">
-                                    <button
-                                        className="nav-link btn btn-link"
-                                        style={{color: "black", textDecoration: "none"}}
-                                        onClick={() => setShowLogoutModal(true)}
-                                    >
-                                        خروج
-                                    </button>
-                                </li>
-                            )}
-                        </ul>
-                    </div>
-                </div>
-            }
-
-            {device === "mobile" &&
-                <div className="header-menu" style={{}}>
-                        <ul className="navbar-nav">
-                            <li className="nav-item">
-                                <Link to="/" className="nav-link" style={{color: "black"}}>
-                                    <i className="fa fa-home"></i>
-                                    <p>
-                                        خانه
-                                    </p>
-                                </Link>
-                            </li>
-                            <li className="nav-item">
-                                <Link to="/cart" className="nav-link" style={{color: "black"}}>
-                                    <FontAwesomeIcon icon={faShoppingCart}/>
-                                    <span className="nav-bar-badget"> {itemCount} </span>
-                                    <p>
-                                        سبد خرید
-                                    </p>
-                                </Link>
-                            </li>
-                            {/*{userId && (*/}
-                            {/*    <li className="nav-item">*/}
-                            {/*        <Link to="/search" className="nav-link" style={{color: "black"}}>*/}
-                            {/*            <i className="fa fa-plus-square"></i>*/}
-                            {/*            <p>*/}
-                            {/*                کالای جدید*/}
-                            {/*            </p>*/}
-                            {/*        </Link>*/}
-                            {/*    </li>*/}
-                            {/*)}*/}
-                            {userId && (
-                                <li className="nav-item">
-                                    <Link to="/search" className="nav-link" style={{color: "black"}}>
-                                        <i className="fa  fas fa-user-alt"></i>
-                                        <p>
-                                            پنل کاربری
-                                        </p>
-
-                                    </Link>
-                                </li>
-                            )}
-                            {!userId && (
-                                <li className="nav-item">
-                                    <Link to="/register" className="nav-link" style={{color: "black"}}>
-                                        <i className="fa fa-sign-in"></i>
-                                        <p>
-                                            ثبت نام/ورود
-                                        </p>
-
-                                    </Link>
-                                </li>
-                            )}
-                            {/*{userId && (*/}
-                            {/*    <li className="nav-item">*/}
-                            {/*        <Link to="/dolar" className="nav-link" style={{color: "black"}}>*/}
-                            {/*            <i className="fa fa-usd"></i>*/}
-                            {/*            <p>*/}
-                            {/*                قیمت دلار*/}
-                            {/*            </p>*/}
-
-                            {/*        </Link>*/}
-                            {/*    </li>*/}
-                            {/*)}*/}
-                            {userId && (
-                                <li className="nav-item">
-                                <button
-                                        className="nav-link btn btn-link"
-                                        style={{color: "black", textDecoration: "none"}}
-                                        onClick={() => setShowLogoutModal(true)}
-                                    >
-                                        <i className="fa fa-sign-out"></i>
-                                        <p>
-                                            خروج
-                                        </p>
-
-
-                                </button>
-                                </li>
+                    <ul className="rt-nav-links">
+                        <li>
+                            <NavLink to="/shop" className="rt-nav-link">
+                                <FontAwesomeIcon icon={faStore} />
+                                <span>فروشگاه</span>
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink to="/cart" className="rt-nav-link">
+                                <FontAwesomeIcon icon={cart?.locked ? faLock : faShoppingCart} />
+                                <span>سبد خرید</span>
+                                {itemCount > 0 && (
+                                    <span className={`rt-badge-count ${cart?.locked ? "rt-badge-count--warning" : ""}`}>
+                                        {itemCount.toLocaleString("fa-IR")}
+                                    </span>
                                 )}
-                        </ul>
+                            </NavLink>
+                        </li>
+
+                        {isLoggedIn && (
+                            <li>
+                                <NavLink to="/profile" className="rt-nav-link">
+                                    <FontAwesomeIcon icon={faUser} />
+                                    <span>{user?.fullName || user?.username || "پروفایل"}</span>
+                                </NavLink>
+                            </li>
+                        )}
+
+                        {isAdmin && (
+                            <li>
+                                <NavLink to="/admin/orders" className="rt-nav-link rt-nav-link--accent">
+                                    <FontAwesomeIcon icon={faShieldHalved} />
+                                    <span>پنل مدیریت</span>
+                                    {pendingOrdersCount > 0 && (
+                                        <span className="rt-badge-count">{pendingOrdersCount.toLocaleString("fa-IR")}</span>
+                                    )}
+                                </NavLink>
+                            </li>
+                        )}
+
+                        {!isLoggedIn ? (
+                            <li>
+                                <NavLink to="/register" className="rt-nav-link rt-nav-link--accent">
+                                    <FontAwesomeIcon icon={faRightToBracket} />
+                                    <span>ورود / ثبت‌نام</span>
+                                </NavLink>
+                            </li>
+                        ) : (
+                            <li>
+                                <button
+                                    type="button"
+                                    className="rt-nav-link text-danger"
+                                    onClick={() => setShowLogoutModal(true)}
+                                >
+                                    <FontAwesomeIcon icon={faRightFromBracket} />
+                                    <span>خروج</span>
+                                </button>
+                            </li>
+                        )}
+                    </ul>
                 </div>
-            }
+            </header>
 
+            <nav className="rt-mobile-nav" aria-label="منوی موبایل">
+                <NavLink to="/shop" className="rt-mobile-nav__item">
+                    <FontAwesomeIcon icon={faStore} />
+                    <span>فروشگاه</span>
+                </NavLink>
+                <NavLink to="/cart" className="rt-mobile-nav__item">
+                    <FontAwesomeIcon icon={cart?.locked ? faLock : faShoppingCart} />
+                    {itemCount > 0 && (
+                        <span className="rt-mobile-nav__badge">{itemCount.toLocaleString("fa-IR")}</span>
+                    )}
+                    <span>سبد خرید</span>
+                </NavLink>
+                {isLoggedIn ? (
+                    <NavLink to="/profile" className="rt-mobile-nav__item">
+                        <FontAwesomeIcon icon={faUser} />
+                        <span>پروفایل</span>
+                    </NavLink>
+                ) : (
+                    <NavLink to="/register" className="rt-mobile-nav__item">
+                        <FontAwesomeIcon icon={faRightToBracket} />
+                        <span>ورود</span>
+                    </NavLink>
+                )}
+                {isAdmin && (
+                    <NavLink to="/admin/orders" className="rt-mobile-nav__item">
+                        <FontAwesomeIcon icon={faShieldHalved} />
+                        {pendingOrdersCount > 0 && (
+                            <span className="rt-mobile-nav__badge">{pendingOrdersCount.toLocaleString("fa-IR")}</span>
+                        )}
+                        <span>مدیریت</span>
+                    </NavLink>
+                )}
+                {isLoggedIn && (
+                    <button
+                        type="button"
+                        className="rt-mobile-nav__item"
+                        onClick={() => setShowLogoutModal(true)}
+                    >
+                        <FontAwesomeIcon icon={faRightFromBracket} />
+                        <span>خروج</span>
+                    </button>
+                )}
+            </nav>
 
-{
-    showLogoutModal && (
-        <Logout
-            message="آیا مطمئن هستید که می‌خواهید خارج شوید؟"
+            {showLogoutModal && (
+                <Logout
+                    message="آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟"
                     onConfirm={handleLogout}
                     onCancel={() => setShowLogoutModal(false)}
                 />
             )}
-        </div>
+        </>
     );
 };
 

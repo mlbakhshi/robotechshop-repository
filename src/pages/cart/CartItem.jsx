@@ -1,68 +1,70 @@
+import React from "react";
+import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
-import React, {useContext, useEffect, useState} from "react";
-import { useDeviceType } from "../../hook/useDeviceType";
-import {DolarContext} from "../../context/DolarProvider";
+import { formatMoney, formatNumber } from "../../utils/format";
 
-const CartItem = ({ data, onQuantityChange, onRemove }) => {
-    // 🧩 استفاده از count به جای quantity
-    const [quantity, setQuantity] = useState(data.count || 1);
-    const { globalDolar, loading } = useContext(DolarContext);
-    const [totalPrice, setTotalPrice] = useState(data.twentyProfitPrice * globalDolar * quantity);
-
-    useEffect(() => {
-        const newTotal = data.twentyProfitPrice * globalDolar * quantity;
-        setTotalPrice(newTotal);
-        if (onQuantityChange) onQuantityChange(data.id, newTotal, quantity);
-    }, [quantity, data.salePrice]);
-
-    const device = useDeviceType();
-
-    const handleIncrease = () => setQuantity((prev) => prev + 1);
-    const handleDecrease = () => quantity > 1 && setQuantity((prev) => prev - 1);
-
-    const formatNumber = (num) => Math.floor(num).toLocaleString("fa-IR");
+const CartItem = ({ data, locked = false, onUpdateQuantity, onRemove }) => {
+    const qty = Number(data.count || 1);
+    const unitPrice = Number(data.salePrice || 0);
+    const lineTotal = unitPrice * qty;
+    const maxStock = Number(data.buyCount ?? 9999);
 
     return (
-        <div
-            className={`d-flex ${device === "desktop" ? "flex-row" : "flex-column"} cart-item justify-content-between align-items-center py-2 border-bottom`}
-        >
-            {/* اطلاعات محصول */}
-            <div className="col-md-4">
-                <p className="mb-1 fw-bold">{data.productName}</p>
-                <p className="text-muted mb-1">کد: {(data.StorageId || "").replace(/%/g, "")}</p>
-                <p className="mb-1">{formatNumber(data.twentyProfitPrice * globalDolar)} تومان</p>
+        <div className="rt-cart-item">
+            <Link to={`/product/${data.id}`}>
+                <img src={data.image} alt={data.productName} />
+            </Link>
+
+            <div>
+                <Link to={`/product/${data.id}`} className="fw-bold d-block mb-1">
+                    {data.productName}
+                </Link>
+                <div className="d-flex align-items-center gap-3 flex-wrap small text-muted">
+                    {data.storageId && <span style={{ direction: "ltr" }}>کد: {data.storageId}</span>}
+                    <span>قیمت واحد: {formatMoney(unitPrice)}</span>
+                    {!locked && maxStock >= 0 && (
+                        <span>موجودی انبار: {formatNumber(maxStock)} عدد</span>
+                    )}
+                </div>
             </div>
 
-            {/* تصویر */}
-            <div className="col-md-2 text-center">
-                <img src={data.image} alt={data.productName} className="img-cart" />
-            </div>
+            {locked ? (
+                <div className="fw-bold text-muted px-2">{formatNumber(qty)} عدد</div>
+            ) : (
+                <div className="rt-qty-stepper" style={{ minWidth: 118 }}>
+                    <button
+                        type="button"
+                        onClick={() => onUpdateQuantity(data.id, qty + 1)}
+                        disabled={qty >= maxStock}
+                        aria-label="افزایش تعداد"
+                    >
+                        <FontAwesomeIcon icon={faPlus} />
+                    </button>
+                    <span>{formatNumber(qty)}</span>
+                    <button
+                        type="button"
+                        onClick={() => (qty <= 1 ? onRemove(data.id) : onUpdateQuantity(data.id, qty - 1))}
+                        aria-label="کاهش تعداد"
+                    >
+                        <FontAwesomeIcon icon={faMinus} />
+                    </button>
+                </div>
+            )}
 
-            {/* کنترل تعداد */}
-            <div className="col-md-3 text-center">
-                <button className="btn btn-light btn-sm mx-1" onClick={handleDecrease}>
-                    <FontAwesomeIcon icon={faMinus} />
+            <div className="fw-bold text-primary text-nowrap">{formatMoney(lineTotal)}</div>
+
+            {!locked && (
+                <button
+                    type="button"
+                    className="rt-icon-btn rt-icon-btn--minus"
+                    onClick={() => onRemove(data.id)}
+                    title="حذف از سبد"
+                    aria-label="حذف"
+                >
+                    <FontAwesomeIcon icon={faTrash} />
                 </button>
-                <span className="mx-2">{quantity}</span>
-                <button className="btn btn-light btn-sm mx-1" onClick={handleIncrease}>
-                    <FontAwesomeIcon icon={faPlus} />
-                </button>
-            </div>
-            {console.log(data)}
-            {/* قیمت کل */}
-            <div className="col-md-2 text-center">
-                <span className="fw-bold text-danger">{formatNumber(totalPrice)} تومان</span>
-            </div>
-
-            {/* حذف */}
-            <div className="col-md-1 text-center">
-                <FontAwesomeIcon
-                    icon={faTrash}
-                    style={{ cursor: "pointer" }}
-                    onClick={() => onRemove && onRemove(data.id)}
-                />
-            </div>
+            )}
         </div>
     );
 };

@@ -1,200 +1,157 @@
-// src/components/Product.jsx
-import { getCookie } from "../../utility/cookie";
+import React from "react";
+import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {faMinus, faPlus, faEdit, faCartPlus, faExternalLink} from "@fortawesome/free-solid-svg-icons";
-import React, {useContext} from "react";
-import { useDeviceType } from "../../hook/useDeviceType";
-import {DolarContext} from "../../context/DolarProvider";
+import {
+    faMinus,
+    faPlus,
+    faEdit,
+    faCartPlus,
+    faExternalLink,
+    faLock,
+    faTrash,
+} from "@fortawesome/free-solid-svg-icons";
+import { useAuth } from "../../context/AuthContext";
+import { useShop } from "../../context/shopContext";
+import { formatMoney, formatNumber } from "../../utils/format";
 
 const Product = ({ data, onIncrease, onDecrease, onEdit, onAdd }) => {
-    const userId = getCookie("userId");
-    const { globalDolar, loading } = useContext(DolarContext);
-    // const isDisabled = data.buyCount < 1;
+    const { isAdmin } = useAuth();
+    const { cart, cartItems, updateCartQuantity, removeFromCart } = useShop();
 
-    const formatNumber = (num) => {
-        if (num === null || num === undefined || isNaN(num)) return "";
-        return Math.floor(num).toLocaleString("fa-IR");
-    };
+    const stock = Number(data.buyCount || 0);
+    const inStock = stock > 0;
+    const lowStock = inStock && stock <= 3;
 
-    const device = useDeviceType();
-
-    // 🔹 تابع جدید برای افزودن محصول به localStorage
-    const handleAddToCart = () => {
-        try {
-            const savedCart = localStorage.getItem("cartItems");
-            const cart = savedCart ? JSON.parse(savedCart) : [];
-
-            const existingItem = cart.find((item) => item.id === data.id);
-
-            let updatedCart;
-            if (existingItem) {
-                updatedCart = cart.map((item) =>
-                    item.id === data.id
-                        ? { ...item, quantity: (item.quantity || 1) + 1 }
-                        : item
-                );
-            } else {
-                updatedCart = [...cart, { ...data, quantity: 1 }];
-            }
-
-            localStorage.setItem("cartItems", JSON.stringify(updatedCart));
-
-            // 🔸 اگر prop onAdd ارسال شده، اونم اجرا میشه (برای هماهنگی با Context در آینده)
-            if (onAdd) onAdd();
-
-            // (اختیاری) پیام موفقیت
-            // alert("✅ محصول به سبد خرید اضافه شد!");
-        } catch (error) {
-            console.error("خطا در افزودن به سبد خرید:", error);
-        }
-    };
+    const cartEntry = (cartItems || []).find((it) => Number(it.id) === Number(data.id));
+    const qtyInCart = cartEntry ? Number(cartEntry.count || 0) : 0;
 
     return (
-        <div
-            className={
-                "product-card " +
-                // (isDisabled ? "product-disabled " : "") +
-                (userId ? "admin-height" : "user-height")
-            }
-            style={{ position: "relative" }}
-        >
-            <div style={{ position: "relative", display: "inline-block" }}>
-                <img src={data.image} alt={data.productName} className="img-product" />
+        <article className={`rt-product-card ${!inStock ? "rt-product-card--out" : ""}`}>
+            <div>
+                <div className="rt-product-card__top mb-2">
+                    <span className="rt-product-card__code">{data.storageId || `#${data.id}`}</span>
+                    {inStock ? (
+                        <span className={`rt-stock-badge ${lowStock ? "rt-stock-badge--low" : "rt-stock-badge--ok"}`}>
+                            موجود: {formatNumber(stock)} عدد
+                        </span>
+                    ) : (
+                        <span className="rt-stock-badge rt-stock-badge--out">ناموجود</span>
+                    )}
+                </div>
+
+                <Link to={`/product/${data.id}`} className="rt-product-card__img-wrap">
+                    <img src={data.image} alt={data.productName} className="rt-product-card__img" loading="lazy" />
+                </Link>
+
+                <Link to={`/product/${data.id}`}>
+                    <h3 className="rt-product-card__title mt-2">{data.productName}</h3>
+                </Link>
             </div>
 
-            <h3 className="mt-3">
-                {
-                (device !== "mobile" && data.productName.length > 20) ? (
-                    <div className="ellipsis-text">{data.productName}</div>
+            <div className="d-flex flex-column gap-2">
+                <div className="rt-product-card__price-row">
+                    <span className="text-muted small">قیمت فروش</span>
+                    <span className="rt-price">{formatMoney(data.salePrice)}</span>
+                </div>
+
+                {isAdmin && (
+                    <div className="rt-admin-meta">
+                        <div className="rt-admin-meta__row">
+                            <span>قیمت خرید:</span>
+                            <strong>{formatMoney(data.buyPrice)}</strong>
+                        </div>
+                        <div className="rt-admin-meta__row">
+                            <span>مرجع (۳۰٪ سود):</span>
+                            <strong>{formatMoney(data.referencePrice)}</strong>
+                        </div>
+                        <div className="rt-admin-actions">
+                            <div className="d-flex align-items-center gap-1">
+                                <button
+                                    type="button"
+                                    className="rt-icon-btn rt-icon-btn--plus"
+                                    onClick={onIncrease}
+                                    title="افزایش موجودی"
+                                >
+                                    <FontAwesomeIcon icon={faPlus} />
+                                </button>
+                                <button
+                                    type="button"
+                                    className="rt-icon-btn rt-icon-btn--minus"
+                                    onClick={onDecrease}
+                                    disabled={stock <= 0}
+                                    title="کاهش موجودی"
+                                >
+                                    <FontAwesomeIcon icon={faMinus} />
+                                </button>
+                            </div>
+                            <div className="d-flex align-items-center gap-1">
+                                {onEdit && (
+                                    <button
+                                        type="button"
+                                        className="rt-icon-btn"
+                                        onClick={() => onEdit(data)}
+                                        title="ویرایش کالا"
+                                    >
+                                        <FontAwesomeIcon icon={faEdit} />
+                                    </button>
+                                )}
+                                {data.link && (
+                                    <a
+                                        href={data.link}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="rt-icon-btn"
+                                        title="لینک مرجع کالا"
+                                    >
+                                        <FontAwesomeIcon icon={faExternalLink} />
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {cart?.locked ? (
+                    <Link to="/cart" className="rt-btn rt-btn--outline rt-btn--full rt-btn--sm">
+                        <FontAwesomeIcon icon={faLock} />
+                        <span>سبد در انتظار تایید مدیر</span>
+                    </Link>
+                ) : qtyInCart > 0 ? (
+                    <div className="rt-qty-stepper">
+                        <button
+                            type="button"
+                            onClick={() => updateCartQuantity(data.id, qtyInCart + 1)}
+                            disabled={qtyInCart >= stock}
+                            aria-label="افزایش تعداد"
+                        >
+                            <FontAwesomeIcon icon={faPlus} />
+                        </button>
+                        <span>{formatNumber(qtyInCart)}</span>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                qtyInCart <= 1
+                                    ? removeFromCart(data.id)
+                                    : updateCartQuantity(data.id, qtyInCart - 1)
+                            }
+                            aria-label="کاهش تعداد"
+                        >
+                            <FontAwesomeIcon icon={qtyInCart <= 1 ? faTrash : faMinus} />
+                        </button>
+                    </div>
                 ) : (
-                    <span>{data.productName}</span>
-                )}
-            </h3>
-            {userId && <p>قیمت خرید: {formatNumber(data.buyPrice)} ت</p>}
-            {userId && <p>قیمت 30% سود: {formatNumber(data.referencePrice)} ت</p>}
-            {/*{userId && <p>قیمت رسمی: {formatNumber(data.twentyProfitPrice)} ت</p>}*/}
-            <p> {formatNumber(data.salePrice)} تومان</p>
-            {data.buyCount>=1 &&
-            <p
-                style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    justifyContent: "center",
-                }}
-            >
-                {userId && (
                     <button
                         type="button"
-                        onClick={onIncrease}
-                        style={{
-                            backgroundColor: "green",
-                            border: "none",
-                            borderRadius: "50%",
-                            width: "30px",
-                            height: "30px",
-                            cursor: "pointer",
-                            color: "white",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}
-                        aria-label="increase"
+                        className="rt-btn rt-btn--primary rt-btn--full"
+                        disabled={!inStock}
+                        onClick={() => onAdd && onAdd(data)}
                     >
-                        <FontAwesomeIcon icon={faPlus} />
+                        <FontAwesomeIcon icon={faCartPlus} />
+                        <span>{inStock ? "افزودن به سبد خرید" : "ناموجود"}</span>
                     </button>
                 )}
-
-                موجودی: {formatNumber(data.buyCount)}
-
-                {userId && data.buyCount > 0 && (
-                    <button
-                        type="button"
-                        onClick={onDecrease}
-                        style={{
-                            backgroundColor: "red",
-                            border: "none",
-                            borderRadius: "50%",
-                            width: "30px",
-                            height: "30px",
-                            cursor: "pointer",
-                            color: "white",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}
-                        aria-label="decrease"
-                    >
-                        <FontAwesomeIcon icon={faMinus} />
-                    </button>
-                )}
-            </p>
-            }
-            {data.buyCount<1 &&
-                <p
-                    style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                        justifyContent: "center",
-                    }}
-                >
-                    ناموجود
-                </p>
-            }
-        {/*    <p>*/}
-        {/*        کد کالا:{" "}*/}
-        {/*        <span style={{ color: "gray" }}>*/}
-        {/*  {(data.StorageId || "").replace(/%/g, "")}*/}
-        {/*</span>*/}
-        {/*    </p>*/}
-
-
-
-            {/* دکمه افزودن به سبد خرید */}
-            {onAdd && (
-                <div
-                    className={`add-to-card-position ${
-                        userId ? "add-to-card-position-admin" : "add-to-card-position-user"
-                    }`}
-                    style={{}}
-                >
-                    {/* 🔹 تغییر اصلی: اجرای handleAddToCart به جای فقط onAdd */}
-                    <button onClick={handleAddToCart} className="add-to-card-button">
-                        <FontAwesomeIcon className="icon-size" icon={faCartPlus} />
-                    </button>
-                </div>
-            )}
-
-            {/* دکمه ویرایش */}
-            {userId && (
-                <div className="edit-position">
-                    <button
-                        onClick={() => onEdit && onEdit(data)}
-                        className="edit-position-btn"
-                        style={{
-
-                        }}
-                        aria-label="edit-product"
-                    >
-                        <FontAwesomeIcon className="icon-size" icon={faEdit} style={{ marginLeft: 6 }} />
-                    </button>
-                </div>
-            )}
-
-            {userId && data.Link && (
-                <div className="edit-position">
-                    <a
-                        href={data.Link}
-                        className="edit-position-btn"
-                        style={{}}
-                        aria-label="edit-product"
-                    >
-                        <FontAwesomeIcon className="icon-size" icon={faExternalLink} style={{marginLeft: 6}}/>
-                    </a>
-                </div>
-            )}
-        </div>
+            </div>
+        </article>
     );
 };
 

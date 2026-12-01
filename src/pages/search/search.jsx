@@ -2,136 +2,165 @@ import React, { useState } from "react";
 import { Formik, Field, Form } from "formik";
 import * as Yup from "yup";
 import Edit from "../../components/edit";
-import {useGlobal} from "../../context/GlobalContext";
-import {Link} from "react-router-dom";
-import {getCookie} from "../../utility/cookie";
-import Panel from "../panel/panel";
-import {useDeviceType} from "../../hook/useDeviceType";
+import AdminLayout from "../../components/ui/AdminLayout";
+import { apiRequest } from "../../api/client";
+import ErrorMessage from "../../components/ui/ErrorMessage";
+import { formatMoney, formatNumber } from "../../utils/format";
 
 const Search = () => {
-  const [existingProduct, setExistingProduct] = useState(null);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [showEditForm, setShowEditForm] = useState(false);
-  const { globalValue, setGlobalValue } = useGlobal();
-  const initialValues = {
-    ProductName: "",
-  };
-  const userId = getCookie("userId");
-  const device = useDeviceType();
+    const [existingProduct, setExistingProduct] = useState(null);
+    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [showEditForm, setShowEditForm] = useState(false);
+    const [error, setError] = useState("");
 
-  const validationSchema = Yup.object({
-    ProductName: Yup.string().required("لطفا نام کالا را وارد کنید"),
-  });
+    const initialValues = { ProductName: "" };
+    const validationSchema = Yup.object({
+        ProductName: Yup.string().required("لطفاً نام یا کد کالا را وارد کنید"),
+    });
 
-  const handleEditClick = (product) => {
-    setSelectedProduct(product);
-    setShowEditForm(true);
-  };
-
-  const handleSubmit = async (values, { setSubmitting }) => {
-
-    try {
-      const response = await fetch(
-        // `http://localhost:8080/api/check_product.php?ProductName=${values.ProductName}`
-            `${globalValue}/api/check_product.php?ProductName=${encodeURIComponent(values.ProductName)}`
-      );
-
-      const data = await response.json();
-
-      if (data.exists && Array.isArray(data.products) && data.products.length > 0) {
-        setExistingProduct(data.products);
-        setShowEditForm(false);
-      } else {
-        setExistingProduct([]);
+    const handleEditClick = (product) => {
+        setSelectedProduct(product);
         setShowEditForm(true);
-      }
-    } catch (error) {
-      alert("خطا در دریافت اطلاعات از سرور");
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    };
 
-  return (
-      <div className={`d-flex ${device === "mobile" ? "flex-column" : "flex-row"}`}>
-        <div className="col-md-2">
-          {userId && (
-              <Panel className="nav-item">
-              <Link to="/search" className="nav-link" style={{color: "black"}}>پنل کاربری</Link>
-            </Panel>
-          )}
-        </div>
-        <div className="col-md-10">
-          {/* 🔹 فرم جستجو */}
-          <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
-            <Form>
-              <div style={{ marginLeft: "30px", marginRight: "30px" }}>
-                <h2 style={{ marginTop: "25px", marginBottom: "25px", textAlign: "center" }}>
-                  کالای جدید
-                </h2>
+    const handleSubmit = async (values, { setSubmitting }) => {
+        setError("");
+        try {
+            const data = await apiRequest(
+                `/api/check_product.php?ProductName=${encodeURIComponent(values.ProductName.trim())}`
+            );
+            if (data.exists && Array.isArray(data.products) && data.products.length > 0) {
+                setExistingProduct(data.products);
+                setShowEditForm(false);
+            } else {
+                setExistingProduct([]);
+                setSelectedProduct({ ProductName: values.ProductName.trim() });
+                setShowEditForm(true);
+            }
+        } catch (err) {
+            setError(err.message || "خطا در جستجوی کالا");
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
-                <div className="d-flex flex-row mb-3" style={{ textAlign: "right" }}>
-                  <div className="col-md-8">
-                    <label className="m-1">نام کالا</label>
-                    <Field type="text" name="ProductName" placeholder="نام کالا" />
-                  </div>
+    return (
+        <AdminLayout>
+            <div className="rt-card">
+                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <div>
+                        <h1 className="h4 fw-bold mb-1">ثبت کالای جدید یا جستجو و ویرایش کالا</h1>
+                        <p className="text-muted small mb-0">
+                            ابتدا نام کالا را جستجو کنید تا از تکراری نبودن آن مطمئن شوید، یا مستقیم کالای جدید ثبت کنید.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        className="rt-btn rt-btn--primary"
+                        onClick={() => {
+                            setSelectedProduct(null);
+                            setShowEditForm(true);
+                        }}
+                    >
+                        + ثبت کالای جدید
+                    </button>
                 </div>
 
-                <div>
-                  <button type="submit"> جستجو </button>
-                </div>
+                <ErrorMessage message={error} />
 
-                <hr />
-              </div>
-            </Form>
-          </Formik>
+                <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
+                    {({ isSubmitting, errors, touched }) => (
+                        <Form className="d-flex gap-2 flex-wrap align-items-start">
+                            <div className="flex-grow-1">
+                                <Field
+                                    type="text"
+                                    name="ProductName"
+                                    className="rt-input"
+                                    placeholder="نام کالا یا کد انبار (مثلاً ESP32 یا M_11111)..."
+                                />
+                                {touched.ProductName && errors.ProductName && (
+                                    <div className="text-danger small mt-1">{errors.ProductName}</div>
+                                )}
+                            </div>
+                            <button type="submit" className="rt-btn rt-btn--accent" disabled={isSubmitting}>
+                                {isSubmitting ? "در حال جستجو..." : "جستجو"}
+                            </button>
+                        </Form>
+                    )}
+                </Formik>
+            </div>
 
-          {/* 🔹 نمایش محصولات مشابه */}
-          {existingProduct && existingProduct.length > 0 && !showEditForm && (
-              <div style={{border: "1px solid gray", padding: "10px", marginTop: "10px",height:"50vh"}}>
-                <h3>
-                  {existingProduct.length} کالای مشابه پیدا شد. اگر قصد ویرایش دارید،
-                  یکی را انتخاب کنید. در غیر این‌صورت روی دکمه "کالای جدید" کلیک کنید.
-                </h3>
-                {existingProduct.map((product, index) => (
-                    <>
-                      <div key={index} style={{marginBottom: "10px", padding: "5px", borderBottom: "1px solid lightgray"}}>
-                        <p>
-                          <strong>نام کالا:</strong> {product.ProductName}
-                        </p>
-                        <p>
-                          <strong>دسته‌بندی:</strong> {product.Category}
-                        </p>
-                        <button type="button" onClick={() => handleEditClick(product)}>
-                          ویرایش
+            {existingProduct && existingProduct.length > 0 && !showEditForm && (
+                <div className="rt-card">
+                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <h2 className="h6 fw-bold mb-0">
+                            {formatNumber(existingProduct.length)} کالای مشابه پیدا شد
+                        </h2>
+                        <button
+                            type="button"
+                            className="rt-btn rt-btn--outline rt-btn--sm"
+                            onClick={() => {
+                                setSelectedProduct(null);
+                                setShowEditForm(true);
+                            }}
+                        >
+                            ثبت به‌عنوان کالای کاملاً جدید
                         </button>
-                      </div>
+                    </div>
 
-                    </>
-                ))}
-                <div>
-                  <button type="button" onClick={() => {
-                    setSelectedProduct(null);  // محصولی انتخاب نشده => یعنی محصول جدید
-                    setShowEditForm(true);     // فرم باز بشه
-                  }}>
-                    کالای جدید
-                  </button>
+                    <div className="rt-table-wrap">
+                        <table className="rt-table">
+                            <thead>
+                                <tr>
+                                    <th>نام کالا</th>
+                                    <th>کد انبار</th>
+                                    <th>دسته‌بندی</th>
+                                    <th>موجودی</th>
+                                    <th>قیمت خرید</th>
+                                    <th>قیمت فروش</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {existingProduct.map((product) => (
+                                    <tr key={product.id}>
+                                        <td className="fw-semibold">{product.ProductName}</td>
+                                        <td style={{ direction: "ltr", textAlign: "right" }}>{product.StorageId}</td>
+                                        <td>{product.CategoryName || product.Category}</td>
+                                        <td>{formatNumber(product.BuyCount)}</td>
+                                        <td>{formatMoney(product.BuyPrice)}</td>
+                                        <td className="fw-bold text-primary">{formatMoney(product.SalePrice)}</td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                className="rt-btn rt-btn--primary rt-btn--sm"
+                                                onClick={() => handleEditClick(product)}
+                                            >
+                                                ویرایش
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-              </div>
-          )}
+            )}
 
-          {/* 🔹 نمایش فرم ویرایش بیرون از `Formik` */}
-          {showEditForm && (
-              <>
-                {selectedProduct ? (
-                    <Edit productToEdit={selectedProduct}/>
-                ) : (
-                    <Edit/>
-                )}
-              </>
-          )}</div>
-      </div>
-  );
+            {showEditForm && (
+                <div className="rt-card">
+                    <Edit
+                        productToEdit={selectedProduct}
+                        onClose={() => setShowEditForm(false)}
+                        onSaved={() => {
+                            setShowEditForm(false);
+                            setExistingProduct(null);
+                        }}
+                    />
+                </div>
+            )}
+        </AdminLayout>
+    );
 };
 
 export default Search;
